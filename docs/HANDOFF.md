@@ -73,3 +73,11 @@ node tools/stability-smoke.mjs ics-builder
 1. **待 GH 發布員執行**：建立 `peterkuo/ics-builder`、推送 `main`、啟用 Pages、線上驗收 `v001 · Beta` 與 GoatCounter 請求、投遞 `directory-queue` 同步 `webApps`。
 2. **轉正（移除 `Beta`）前必做**：補齊 `locales.js` 其餘 16 種介面語系，並通過 5 角色黑盒假人驗貨（Persona QA）。
 3. **跨平台連結邊界**：Outlook.com / Microsoft 365 / Yahoo URL 不支援重複規則與自訂提醒，介面已主動提示改下載 `.ics` 檔。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T16:49:22.562Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ics-builder（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ics-builder/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ics-builder --sync --queue` 投遞至 `webApps` 待合批收錄。
