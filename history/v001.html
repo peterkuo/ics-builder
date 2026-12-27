@@ -1,0 +1,3604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ICS Builder — Create standard RFC 5545 .ics calendar invites and Google, Outlook, Office 365 &amp; Yahoo links offline with no signup.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ICS Builder">
+  <meta property="og:description" content="Create standard .ics calendar invites and direct Google / Outlook / Yahoo links instantly — no account, no ads, 100% local.">
+  <title>ICS Builder</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #eeece3;
+  --ink: #243028;
+  --soft: #56635a;
+  --accent: #345747;
+  --accent-hover: #294639;
+  --highlight: #b05c36;
+  --danger: #9f332c;
+  --warn-bg: #fbf2ec;
+  --warn-line: #e4c1ae;
+  --line: #dcd9ce;
+  --line-strong: #c8c4b6;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(18px, 3svh, 36px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(28px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.shell {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  align-self: center;
+}
+
+.brand-line strong {
+  font-size: clamp(1.15rem, 2.5vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.meta-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.byline {
+  user-select: text;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button,
+select,
+input,
+textarea,
+.provider-link,
+#offline {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+button:hover,
+select:hover,
+.provider-link:hover,
+#offline:hover {
+  background: var(--surface-muted);
+}
+
+button:active,
+.provider-link:active {
+  filter: brightness(0.95);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#language {
+  min-width: 7.5rem;
+  max-width: 11rem;
+  font-size: 0.94rem;
+  padding-inline: 10px 26px;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.intro-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.96rem;
+  max-width: 62ch;
+}
+
+.samples-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.samples-label,
+.micro-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--soft);
+  margin: 0;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip-btn,
+.day-btn {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.chip-btn.active,
+.day-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.editor-col,
+.sticky-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sticky-stack {
+  position: sticky;
+  top: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+textarea,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 1rem; /* >=16px prevents iOS Safari auto-zoom */
+  line-height: 1.4;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.inline-unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inline-unit input {
+  flex: 1;
+}
+
+.unit-text {
+  font-size: 0.9rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-pill input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weekday-row .day-btn {
+  flex: 1 0 44px;
+  padding-inline: 6px;
+  text-align: center;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin-block: 2px;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.collapsible-card {
+  padding: 0;
+  gap: 0;
+}
+
+.collapsible-card summary {
+  list-style: revert;
+  padding: 15px 20px;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: list-item;
+}
+
+.collapsible-body {
+  padding: 0 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.uid-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.uid-code {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Preview Card */
+.pill-meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.invite-visual {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.date-tile {
+  flex: 0 0 62px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-month {
+  display: block;
+  background: var(--highlight);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 4px;
+}
+
+.tile-day {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding-top: 4px;
+}
+
+.tile-dow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--soft);
+  padding-bottom: 5px;
+}
+
+.invite-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.invite-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.invite-line {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.invite-line.subtle {
+  color: var(--soft);
+  font-size: 0.86rem;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--accent);
+}
+
+.notice-box {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.action-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--bg);
+  border-color: var(--line-strong);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  border-color: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.ghost-btn:hover {
+  border-color: var(--line);
+}
+
+.danger-text {
+  color: var(--danger);
+}
+
+.compact-btn {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.86rem;
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.provider-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.provider-link[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.raw-details {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.raw-details summary {
+  min-height: var(--tap-min);
+  padding-block: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.raw-meta {
+  font-size: 0.78rem;
+  color: var(--soft);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.code-box {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre;
+  color: var(--ink);
+}
+
+/* Saved Templates */
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.template-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.template-meta {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.template-name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.template-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.template-btns {
+  display: flex;
+  gap: 6px;
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #24302855;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.96rem; }
+dialog p { margin: 4px 0 10px; font-size: 0.92rem; }
+
+.dialog-note {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.beta-note {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+}
+
+#offline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; overflow-wrap: anywhere; margin-bottom: 6px; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; color: var(--soft); }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 12px;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+footer summary {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+}
+
+dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+/* Version history */
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--soft); }
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: var(--surface-muted);
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  min-width: 48px;
+  min-height: var(--tap-min);
+  text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 6px; }
+#versions [hidden] { display: none; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open,
+#toast.show { opacity: 1; }
+
+[hidden] { display: none !important; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .sticky-stack {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  body {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  }
+  .card {
+    padding: 15px 14px;
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .provider-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  #language {
+    min-width: 6.4rem;
+    max-width: 9.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-line">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+            <path d="M8 3v4M16 3v4M3 10h18"></path>
+            <rect x="8" y="13.5" width="3" height="2.8" rx="0.6" fill="currentColor" stroke="none"></rect>
+          </svg>
+        </span>
+        <strong id="appTitle" data-text="appTitle">ICS Builder</strong>
+        <span class="meta-inline" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <span class="byline" data-text="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="intro-row">
+      <p class="subtitle" data-text="appSubtitle">Instant standard .ics invites &amp; calendar links — no account, no ads, 100% local.</p>
+      <div class="samples-bar" role="group" aria-labelledby="samplesLabel">
+        <span id="samplesLabel" class="samples-label" data-text="samplesLabel">Quick examples</span>
+        <div id="sampleButtons" class="chip-row"></div>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <form id="eventForm" class="editor-col" novalidate>
+        <section class="card" aria-labelledby="secEventHeading">
+          <div class="card-head">
+            <h2 id="secEventHeading" data-text="sectionEvent">Event details</h2>
+            <button id="resetEvent" type="button" class="ghost-btn danger-text" data-text="btnResetEvent">Clear event</button>
+          </div>
+
+          <label class="field">
+            <span class="field-label" data-text="fieldTitle">Event title</span>
+            <input id="evTitle" type="text" maxlength="200" autocomplete="off" data-placeholder="placeholderTitle" placeholder="e.g. Weekly Product Sync" required>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-text="fieldLocation">Location or meeting link</span>
+            <input id="evLocation" type="text" maxlength="300" autocomplete="off" data-placeholder="placeholderLocation" placeholder="Room, address, or Meet / Zoom / Teams URL">
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-text="fieldDescription">Description / agenda</span>
+            <textarea id="evDescription" rows="3" maxlength="2000" data-placeholder="placeholderDescription" placeholder="Add notes, agenda, or dial-in details…"></textarea>
+          </label>
+        </section>
+
+        <section class="card" aria-labelledby="secScheduleHeading">
+          <div class="card-head">
+            <h2 id="secScheduleHeading" data-text="sectionSchedule">Date, time &amp; repeat</h2>
+            <label class="toggle-pill" for="evAllDay">
+              <input id="evAllDay" type="checkbox">
+              <span data-text="fieldAllDay">All-day event</span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" id="startTimeWrap">
+              <span class="field-label" data-text="fieldStart">Start</span>
+              <input id="evStartTime" type="datetime-local">
+            </label>
+            <label class="field" id="endTimeWrap">
+              <span class="field-label" data-text="fieldEnd">End</span>
+              <input id="evEndTime" type="datetime-local">
+            </label>
+            <label class="field" id="startDateWrap" hidden>
+              <span class="field-label" data-text="fieldStart">Start</span>
+              <input id="evStartDate" type="date">
+            </label>
+            <label class="field" id="endDateWrap" hidden>
+              <span class="field-label" data-text="fieldEnd">End</span>
+              <input id="evEndDate" type="date">
+            </label>
+          </div>
+
+          <div id="durationRow" class="chip-group">
+            <span class="micro-label" data-text="fieldQuickDuration">Quick duration</span>
+            <div class="chip-row" id="durationButtons">
+              <button type="button" class="chip-btn" data-duration="15">15m</button>
+              <button type="button" class="chip-btn" data-duration="30">30m</button>
+              <button type="button" class="chip-btn" data-duration="45">45m</button>
+              <button type="button" class="chip-btn" data-duration="60">60m</button>
+              <button type="button" class="chip-btn" data-duration="90">90m</button>
+              <button type="button" class="chip-btn" data-duration="120">2h</button>
+            </div>
+          </div>
+
+          <div class="grid-2" id="tzRow">
+            <label class="field">
+              <span class="field-label" data-text="fieldTimezone">Time zone</span>
+              <select id="evTimezone"></select>
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="fieldTzMode">ICS time format</span>
+              <select id="evTzMode">
+                <option value="tzid" data-text="tzModeTzid">TZID + VTIMEZONE (Best for recurring)</option>
+                <option value="utc" data-text="tzModeUtc">UTC (Z) (Universal single event)</option>
+                <option value="floating" data-text="tzModeFloating">Floating local time (No time zone)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label" data-text="fieldRepeat">Repeat</span>
+              <select id="evFreq">
+                <option value="NONE" data-text="freqNONE">Does not repeat</option>
+                <option value="DAILY" data-text="freqDAILY">Daily</option>
+                <option value="WEEKLY" data-text="freqWEEKLY">Weekly</option>
+                <option value="WEEKDAYS" data-text="freqWEEKDAYS">Every weekday (Mon–Fri)</option>
+                <option value="MONTHLY" data-text="freqMONTHLY">Monthly</option>
+                <option value="YEARLY" data-text="freqYEARLY">Yearly</option>
+              </select>
+            </label>
+
+            <label class="field" id="intervalWrap" hidden>
+              <span class="field-label" data-text="fieldInterval">Every</span>
+              <div class="inline-unit">
+                <input id="evInterval" type="number" min="1" max="99" step="1" value="1" inputmode="numeric">
+                <span id="intervalUnitLabel" class="unit-text">week(s)</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="byDayWrap" class="chip-group" hidden>
+            <span class="micro-label" data-text="fieldByDay">Repeat on</span>
+            <div class="chip-row weekday-row" id="weekdayButtons">
+              <button type="button" class="day-btn" data-day="MO" aria-pressed="false" data-text="dayMO">Mon</button>
+              <button type="button" class="day-btn" data-day="TU" aria-pressed="false" data-text="dayTU">Tue</button>
+              <button type="button" class="day-btn" data-day="WE" aria-pressed="false" data-text="dayWE">Wed</button>
+              <button type="button" class="day-btn" data-day="TH" aria-pressed="false" data-text="dayTH">Thu</button>
+              <button type="button" class="day-btn" data-day="FR" aria-pressed="false" data-text="dayFR">Fri</button>
+              <button type="button" class="day-btn" data-day="SA" aria-pressed="false" data-text="daySA">Sat</button>
+              <button type="button" class="day-btn" data-day="SU" aria-pressed="false" data-text="daySU">Sun</button>
+            </div>
+          </div>
+
+          <div id="repeatEndWrap" class="grid-2" hidden>
+            <label class="field">
+              <span class="field-label" data-text="fieldRepeatEnd">Ends</span>
+              <select id="evRepeatEnd">
+                <option value="never" data-text="repeatNever">Never</option>
+                <option value="count" data-text="repeatCount">After occurrences</option>
+                <option value="until" data-text="repeatUntil">On date</option>
+              </select>
+            </label>
+
+            <label class="field" id="repeatCountWrap" hidden>
+              <span class="field-label" data-text="fieldCount">Occurrences</span>
+              <input id="evRepeatCount" type="number" min="1" max="999" step="1" value="8" inputmode="numeric">
+            </label>
+
+            <label class="field" id="repeatUntilWrap" hidden>
+              <span class="field-label" data-text="fieldUntilDate">End date</span>
+              <input id="evRepeatUntil" type="date">
+            </label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="secRemindersHeading">
+          <div class="card-head">
+            <h2 id="secRemindersHeading" data-text="sectionReminders">Reminders</h2>
+          </div>
+          <p class="hint-text" data-text="alarmHint">Select up to 2 display reminders (embedded in .ics).</p>
+          <div class="chip-row" id="alarmButtons"></div>
+        </section>
+
+        <details class="card collapsible-card" id="moreOptions">
+          <summary data-text="sectionMore">More options</summary>
+          <div class="collapsible-body">
+            <label class="field">
+              <span class="field-label" data-text="fieldUrl">Event URL</span>
+              <input id="evUrl" type="url" maxlength="500" data-placeholder="placeholderUrl" placeholder="https://example.com/meeting">
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label" data-text="fieldOrganizerName">Organizer name</span>
+                <input id="evOrgName" type="text" maxlength="100" data-placeholder="placeholderOrganizerName" placeholder="Optional">
+              </label>
+              <label class="field">
+                <span class="field-label" data-text="fieldOrganizerEmail">Organizer email</span>
+                <input id="evOrgEmail" type="email" maxlength="160" data-placeholder="placeholderOrganizerEmail" placeholder="host@example.com">
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label" data-text="fieldAttendees">Attendees (optional)</span>
+              <textarea id="evAttendees" rows="2" maxlength="1000" data-placeholder="placeholderAttendees" placeholder="One per line or comma-separated"></textarea>
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label" data-text="fieldStatus">Status</span>
+                <select id="evStatus">
+                  <option value="CONFIRMED" data-text="statusCONFIRMED">Confirmed</option>
+                  <option value="TENTATIVE" data-text="statusTENTATIVE">Tentative</option>
+                  <option value="CANCELLED" data-text="statusCANCELLED">Cancelled</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label" data-text="fieldTransp">Availability</span>
+                <select id="evTransp">
+                  <option value="OPAQUE" data-text="transpOPAQUE">Busy</option>
+                  <option value="TRANSPARENT" data-text="transpTRANSPARENT">Free</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label" data-text="fieldFilename">File name</span>
+              <div class="inline-unit">
+                <input id="evFilename" type="text" maxlength="80" data-placeholder="placeholderFilename" placeholder="auto from title">
+                <span class="unit-text" dir="ltr">.ics</span>
+              </div>
+            </label>
+            <div class="field">
+              <span class="field-label" data-text="fieldUid">Event UID</span>
+              <div class="uid-row">
+                <code id="evUidDisplay" class="uid-code" dir="ltr"></code>
+                <button id="regenUid" type="button" class="secondary-btn compact-btn" data-text="btnRegenUid">New UID</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <aside class="preview-col" aria-labelledby="secPreviewHeading">
+        <div class="sticky-stack">
+          <section class="card invite-card">
+            <div class="card-head">
+              <h2 id="secPreviewHeading" data-text="sectionPreview">Invite preview &amp; export</h2>
+              <span id="durationBadge" class="pill-meta" dir="ltr"></span>
+            </div>
+
+            <div class="invite-visual">
+              <div class="date-tile" aria-hidden="true">
+                <span id="tileMonth" class="tile-month">DEC</span>
+                <span id="tileDay" class="tile-day">26</span>
+                <span id="tileDow" class="tile-dow">SAT</span>
+              </div>
+              <div class="invite-info">
+                <h3 id="previewTitle" class="invite-title">Weekly Product Sync</h3>
+                <p id="previewTime" class="invite-line"></p>
+                <p id="previewRecur" class="invite-line subtle" hidden></p>
+                <p id="previewLocation" class="invite-line subtle"></p>
+                <div id="previewBadges" class="badge-row"></div>
+              </div>
+            </div>
+
+            <div id="validationBox" class="notice-box" role="alert" hidden></div>
+
+            <button id="downloadIcs" type="button" class="primary-btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+              </svg>
+              <span data-text="btnDownloadIcs">Download .ics file</span>
+            </button>
+
+            <div class="action-pair">
+              <button id="copyIcs" type="button" class="secondary-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span data-text="btnCopyIcs">Copy .ics</span>
+              </button>
+              <button id="copyLink" type="button" class="secondary-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span data-text="btnCopyLink">Share link</span>
+              </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <p class="micro-label" data-text="quickAddHeading">Or add directly online</p>
+            <div class="provider-grid">
+              <a id="linkGoogle" class="provider-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
+                <span data-text="addGoogle">Google Calendar</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+              </a>
+              <a id="linkOutlookLive" class="provider-link" href="https://outlook.live.com/" target="_blank" rel="noopener noreferrer">
+                <span data-text="addOutlookLive">Outlook.com</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+              </a>
+              <a id="linkOutlookOffice" class="provider-link" href="https://outlook.office.com/" target="_blank" rel="noopener noreferrer">
+                <span data-text="addOutlookOffice">Microsoft 365</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+              </a>
+              <a id="linkYahoo" class="provider-link" href="https://calendar.yahoo.com/" target="_blank" rel="noopener noreferrer">
+                <span data-text="addYahoo">Yahoo Calendar</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+              </a>
+            </div>
+            <p id="linkCaveat" class="hint-text" hidden></p>
+
+            <details class="raw-details" id="rawDetails">
+              <summary data-text="rawSummary">Inspect RFC 5545 .ics source</summary>
+              <div class="raw-meta" id="rawMeta" dir="ltr"></div>
+              <pre id="icsOutput" class="code-box" dir="ltr"></pre>
+            </details>
+          </section>
+
+          <section class="card templates-card" aria-labelledby="secTemplatesHeading">
+            <div class="card-head">
+              <h2 id="secTemplatesHeading" data-text="sectionTemplates">Saved templates</h2>
+              <span id="templatesCount" class="pill-meta"></span>
+            </div>
+            <div class="template-actions">
+              <button id="saveTemplate" type="button" class="secondary-btn compact-btn" data-text="btnSaveTemplate">Save as template</button>
+              <button id="exportJson" type="button" class="ghost-btn compact-btn" data-text="btnExportJson">Export JSON</button>
+              <button id="importJson" type="button" class="ghost-btn compact-btn" data-text="btnImportJson">Import JSON</button>
+              <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+            </div>
+            <ul id="templateList" class="template-list"></ul>
+            <p id="templatesEmpty" class="hint-text" data-text="templatesEmpty">No saved templates yet.</p>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-note" data-text="privacyNote"></p>
+    <p class="dialog-note beta-note" data-text="betaNote"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ics-builder&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Beta release ships complete en + zh-TW UI. Remaining 16 UI locales are deferred
+// until graduating from Beta (public directory already lists all 18 names in tools/directory-names.json).
+const messages = {
+  'en': {
+    name: 'English',
+    appTitle: 'ICS Builder',
+    appSubtitle: 'Instant standard .ics invites & calendar links — no account, no ads, 100% local.',
+    metaDescription: 'ICS Builder — Create standard RFC 5545 .ics calendar invites and Google, Outlook, Office 365 & Yahoo links offline with no signup.',
+    betaBadge: 'Beta',
+    byline: 'by TaiOne',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help',
+    close: 'Close',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    feedback: 'Report issue / suggestion / wish',
+    betaNote: 'Beta notice: This build ships complete English and Traditional Chinese UI. The remaining 16 interface languages will be added before graduating from Beta.',
+    privacyNote: 'All event details, drafts, and templates stay strictly in your browser. Share links encode data in the URL fragment (#e=...) on your device and never upload to a server.',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.',
+
+    samplesLabel: 'Quick examples',
+    sectionEvent: 'Event details',
+    sectionSchedule: 'Date, time & repeat',
+    sectionReminders: 'Reminders',
+    sectionMore: 'More options',
+    sectionTemplates: 'Saved templates',
+    sectionPreview: 'Invite preview & export',
+    fieldTitle: 'Event title',
+    placeholderTitle: 'e.g. Weekly Product Sync',
+    fieldAllDay: 'All-day event',
+    fieldStart: 'Start',
+    fieldEnd: 'End',
+    fieldQuickDuration: 'Quick duration',
+    fieldTimezone: 'Time zone',
+    fieldTzMode: 'ICS time format',
+    tzModeTzid: 'TZID + VTIMEZONE (Best for recurring)',
+    tzModeUtc: 'UTC (Z) (Universal single event)',
+    tzModeFloating: 'Floating local time (No time zone)',
+    fieldLocation: 'Location or meeting link',
+    placeholderLocation: 'Room, address, or Meet / Zoom / Teams URL',
+    fieldDescription: 'Description / agenda',
+    placeholderDescription: 'Add notes, agenda, or dial-in details…',
+    fieldRepeat: 'Repeat',
+    freqNONE: 'Does not repeat',
+    freqDAILY: 'Daily',
+    freqWEEKLY: 'Weekly',
+    freqWEEKDAYS: 'Every weekday (Mon–Fri)',
+    freqMONTHLY: 'Monthly',
+    freqYEARLY: 'Yearly',
+    fieldInterval: 'Every',
+    intervalUnitDAILY: 'day(s)',
+    intervalUnitWEEKLY: 'week(s)',
+    intervalUnitMONTHLY: 'month(s)',
+    intervalUnitYEARLY: 'year(s)',
+    fieldByDay: 'Repeat on',
+    dayMO: 'Mon',
+    dayTU: 'Tue',
+    dayWE: 'Wed',
+    dayTH: 'Thu',
+    dayFR: 'Fri',
+    daySA: 'Sat',
+    daySU: 'Sun',
+    fieldRepeatEnd: 'Ends',
+    repeatNever: 'Never',
+    repeatCount: 'After occurrences',
+    repeatUntil: 'On date',
+    fieldCount: 'Occurrences',
+    fieldUntilDate: 'End date',
+    alarmHint: 'Select up to 2 display reminders (embedded in .ics).',
+    alarm0: 'At time of event',
+    alarm5: '5 min before',
+    alarm10: '10 min before',
+    alarm15: '15 min before',
+    alarm30: '30 min before',
+    alarm60: '1 hour before',
+    alarm120: '2 hours before',
+    alarm1440: '1 day before',
+    alarm2880: '2 days before',
+    fieldUrl: 'Event URL',
+    placeholderUrl: 'https://example.com/meeting',
+    fieldOrganizerName: 'Organizer name',
+    placeholderOrganizerName: 'Optional',
+    fieldOrganizerEmail: 'Organizer email',
+    placeholderOrganizerEmail: 'host@example.com',
+    fieldAttendees: 'Attendees (optional)',
+    placeholderAttendees: 'One per line or comma-separated\nAlex Chen <alex@example.com>',
+    fieldStatus: 'Status',
+    statusCONFIRMED: 'Confirmed',
+    statusTENTATIVE: 'Tentative',
+    statusCANCELLED: 'Cancelled',
+    fieldTransp: 'Availability',
+    transpOPAQUE: 'Busy',
+    transpTRANSPARENT: 'Free',
+    fieldFilename: 'File name',
+    placeholderFilename: 'auto from title',
+    fieldUid: 'Event UID',
+    btnRegenUid: 'New UID',
+    btnDownloadIcs: 'Download .ics file',
+    btnCopyIcs: 'Copy .ics',
+    btnCopyLink: 'Share link',
+    btnResetEvent: 'Clear event',
+    quickAddHeading: 'Or add directly online',
+    addGoogle: 'Google Calendar',
+    addOutlookLive: 'Outlook.com',
+    addOutlookOffice: 'Microsoft 365',
+    addYahoo: 'Yahoo Calendar',
+    linkCaveatRecur: 'URL links for Outlook & Yahoo cannot carry repeat rules or reminders — download the .ics file for full fidelity.',
+    linkCaveatAlarm: 'Online calendar links omit custom reminders — download the .ics file to keep alarms.',
+    rawSummary: 'Inspect RFC 5545 .ics source',
+    metaRfc: 'RFC 5545 · CRLF · ≤75B UTF-8 fold',
+    metaLines: '{n} lines',
+    metaFolded: '{n} folded',
+    metaAllDayNote: 'Exclusive DTEND (+1 day)',
+    badgeAllDay: 'All day',
+    badgeRecurring: 'Recurring',
+    badgeAlarms: '{n} reminder(s)',
+    untitledPreview: 'Untitled event',
+    noLocation: 'No location added',
+    btnSaveTemplate: 'Save as template',
+    btnExportJson: 'Export JSON',
+    btnImportJson: 'Import JSON',
+    templatesEmpty: 'No saved templates yet. Save the current event to reuse it offline anytime.',
+    btnLoadTemplate: 'Load',
+    btnDeleteTemplate: 'Delete',
+    promptTemplateName: 'Template name',
+    templatesCount: '{n} saved',
+    durationMinutes: '{n}m',
+    durationHours: '{n}h',
+    durationHoursMinutes: '{h}h {m}m',
+    durationDays: '{n} day(s)',
+    errTitleRequired: 'Please enter an event title.',
+    errInvalidDate: 'Please enter valid start and end dates.',
+    errEndBeforeStart: 'End date/time must be after the start.',
+    errInvalidUntil: 'Repeat end date must be on or after the start date.',
+    warnInvalidOrganizerEmail: 'Organizer email looks invalid and will be omitted from .ics.',
+    warnInvalidUrl: 'Event URL must start with http:// or https:// and will be omitted.',
+    toastDownloaded: 'Downloaded {name}',
+    toastCopiedIcs: '.ics content copied.',
+    toastCopiedLink: 'Share link copied (encoded locally).',
+    toastCopyFailed: 'Clipboard unavailable — select and copy manually.',
+    toastLoadedSample: 'Loaded example: {name}',
+    toastLoadedFromLink: 'Loaded event from shared link.',
+    toastReset: 'Cleared event fields.',
+    toastUidRenewed: 'Generated a new event UID.',
+    toastTemplateSaved: 'Saved template “{name}”.',
+    toastTemplateLoaded: 'Loaded template “{name}”.',
+    toastTemplateDeleted: 'Deleted template.',
+    toastExportedJson: 'Exported {n} template(s) as JSON.',
+    toastImportedJson: 'Imported {n} template(s).',
+    toastImportFailed: 'Could not read that JSON backup file.',
+    toastAlarmLimit: 'Up to 2 reminders can be selected.',
+    confirmReset: 'Clear all fields and start a blank event?',
+    confirmDeleteTemplate: 'Delete template “{name}”?',
+    summaryDaily: 'Every day',
+    summaryDailyN: 'Every {n} days',
+    summaryWeekly: 'Every week',
+    summaryWeeklyN: 'Every {n} weeks',
+    summaryWeekdays: 'Every weekday (Mon–Fri)',
+    summaryMonthly: 'Every month',
+    summaryMonthlyN: 'Every {n} months',
+    summaryYearly: 'Every year',
+    summaryYearlyN: 'Every {n} years',
+    summaryOnDays: 'on {days}',
+    summaryCount: '{n} times',
+    summaryUntil: 'until {date}'
+  },
+  'zh-TW': {
+    name: '繁體中文',
+    appTitle: '行事曆邀請檔產生器',
+    appSubtitle: '輸入時間地點與重複規則，秒產標準 .ics 檔與 Google / Outlook 加入連結 — 免註冊、零廣告、純本機運作。',
+    metaDescription: 'ICS Builder 行事曆邀請檔產生器 — 純前端免登入、零廣告，快速產生符合 RFC 5545 標準的 .ics 邀請檔與 Google、Outlook、Microsoft 365、Yahoo 行事曆連結。',
+    betaBadge: 'Beta',
+    byline: 'by TaiOne',
+    pastTitle: '歷史版本',
+    pastCurrent: '目前版本',
+    pastHint: '開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。',
+    openPast: '開啟',
+    savePast: '下載',
+    pastAll: '顯示全部版本',
+    pastLoading: '載入中…',
+    pastEmpty: '目前沒有可用的舊版。',
+    pastUnavailable: '無法載入。請確認網路連線後重新展開歷史版本。',
+    language: '語言',
+    auto: '自動偵測',
+    help: '使用說明',
+    close: '關閉',
+    installApple: '在 Safari 點「分享」→「加入主畫面」→「加入」。',
+    installAndroid: '在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。',
+    download: '下載離線版 HTML',
+    browserUpdates: '連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。',
+    updates: '主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。',
+    downloadHelp: '另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。',
+    fixedVersion: '離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。',
+    author: 'TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。',
+    feedback: '回報問題／建議／敲碗',
+    betaNote: 'Beta 說明：目前試作版提供完整繁體中文與英文介面，其餘 16 種介面語系將於轉正前一次補齊。',
+    privacyNote: '所有活動內容、草稿與範本皆僅保存於你的瀏覽器本機。分享連結採前端網址片段（#e=...）編碼，絕不上傳任何伺服器。',
+    checkUpdate: '檢查更新並安裝',
+    checking: '檢查中…',
+    latest: '已是最新版。',
+    updated: '新版已下載，下次開啟時生效。',
+    updateFailed: '更新失敗，請確認連線後再試。',
+
+    samplesLabel: '快速範例',
+    sectionEvent: '活動資訊',
+    sectionSchedule: '時間、時區與重複',
+    sectionReminders: '提醒通知',
+    sectionMore: '進階選項',
+    sectionTemplates: '已收藏範本',
+    sectionPreview: '邀請預覽與匯出',
+    fieldTitle: '活動標題',
+    placeholderTitle: '例如：每週產品同步會議',
+    fieldAllDay: '全天活動',
+    fieldStart: '開始',
+    fieldEnd: '結束',
+    fieldQuickDuration: '快速時長',
+    fieldTimezone: '時區',
+    fieldTzMode: '.ics 時間格式',
+    tzModeTzid: 'TZID + VTIMEZONE（重複活動最準確）',
+    tzModeUtc: 'UTC (Z)（單次活動通用相容）',
+    tzModeFloating: '浮動當地時間（不綁定時區）',
+    fieldLocation: '地點或線上會議連結',
+    placeholderLocation: '教室、地址或 Meet / Zoom / Teams 網址',
+    fieldDescription: '說明與議程',
+    placeholderDescription: '填寫備註、議程或報到資訊…',
+    fieldRepeat: '重複規則',
+    freqNONE: '不重複',
+    freqDAILY: '每天',
+    freqWEEKLY: '每週',
+    freqWEEKDAYS: '每個工作日（週一至週五）',
+    freqMONTHLY: '每月',
+    freqYEARLY: '每年',
+    fieldInterval: '間隔每',
+    intervalUnitDAILY: '天',
+    intervalUnitWEEKLY: '週',
+    intervalUnitMONTHLY: '個月',
+    intervalUnitYEARLY: '年',
+    fieldByDay: '重複星期',
+    dayMO: '一',
+    dayTU: '二',
+    dayWE: '三',
+    dayTH: '四',
+    dayFR: '五',
+    daySA: '六',
+    daySU: '日',
+    fieldRepeatEnd: '結束方式',
+    repeatNever: '永不結束',
+    repeatCount: '指定次數',
+    repeatUntil: '指定日期',
+    fieldCount: '次數',
+    fieldUntilDate: '結束日期',
+    alarmHint: '最多可選 2 個提醒時間（將寫入 .ics 的 VALARM）。',
+    alarm0: '活動開始時',
+    alarm5: '5 分鐘前',
+    alarm10: '10 分鐘前',
+    alarm15: '15 分鐘前',
+    alarm30: '30 分鐘前',
+    alarm60: '1 小時前',
+    alarm120: '2 小時前',
+    alarm1440: '1 天前',
+    alarm2880: '2 天前',
+    fieldUrl: '活動網址',
+    placeholderUrl: 'https://example.com/meeting',
+    fieldOrganizerName: '主辦人姓名',
+    placeholderOrganizerName: '選填',
+    fieldOrganizerEmail: '主辦人 Email',
+    placeholderOrganizerEmail: 'host@example.com',
+    fieldAttendees: '參與者（選填）',
+    placeholderAttendees: '每行一位或以逗號分隔\n王小明 <ming@example.com>',
+    fieldStatus: '狀態',
+    statusCONFIRMED: '已確認',
+    statusTENTATIVE: '暫定',
+    statusCANCELLED: '已取消',
+    fieldTransp: '時段顯示',
+    transpOPAQUE: '忙碌',
+    transpTRANSPARENT: '有空',
+    fieldFilename: '下載檔名',
+    placeholderFilename: '預設依活動標題產生',
+    fieldUid: '活動 UID',
+    btnRegenUid: '換新 UID',
+    btnDownloadIcs: '下載 .ics 邀請檔',
+    btnCopyIcs: '複製 .ics',
+    btnCopyLink: '複製分享連結',
+    btnResetEvent: '清空重填',
+    quickAddHeading: '或直接加入線上行事曆',
+    addGoogle: 'Google 行事曆',
+    addOutlookLive: 'Outlook.com',
+    addOutlookOffice: 'Microsoft 365',
+    addYahoo: 'Yahoo 行事曆',
+    linkCaveatRecur: 'Outlook 與 Yahoo 的直達網址無法帶入重複規則與提醒，建議下載 .ics 檔匯入最完整。',
+    linkCaveatAlarm: '線上直達連結不會帶入自訂提醒，下載 .ics 檔可完整保留鬧鐘通知。',
+    rawSummary: '檢視 RFC 5545 .ics 原始內容',
+    metaRfc: 'RFC 5545 · CRLF · ≤75B UTF-8 折行',
+    metaLines: '{n} 行',
+    metaFolded: '折行 {n} 處',
+    metaAllDayNote: 'DTEND 已自動 +1 天（exclusive）',
+    badgeAllDay: '全天',
+    badgeRecurring: '重複',
+    badgeAlarms: '{n} 個提醒',
+    untitledPreview: '未命名活動',
+    noLocation: '未填寫地點',
+    btnSaveTemplate: '存為範本',
+    btnExportJson: '匯出 JSON',
+    btnImportJson: '匯入 JSON',
+    templatesEmpty: '尚未收藏任何範本。將目前活動存為範本，下次離線也能一鍵套用。',
+    btnLoadTemplate: '載入',
+    btnDeleteTemplate: '刪除',
+    promptTemplateName: '範本名稱',
+    templatesCount: '已存 {n} 筆',
+    durationMinutes: '{n} 分',
+    durationHours: '{n} 小時',
+    durationHoursMinutes: '{h} 小時 {m} 分',
+    durationDays: '{n} 天',
+    errTitleRequired: '請填寫活動標題。',
+    errInvalidDate: '請輸入正確的開始與結束日期時間。',
+    errEndBeforeStart: '結束時間必須晚於開始時間。',
+    errInvalidUntil: '重複結束日期不得早於活動開始日期。',
+    warnInvalidOrganizerEmail: '主辦人 Email 格式不正確，輸出時將略過。',
+    warnInvalidUrl: '活動網址須以 http:// 或 https:// 開頭，輸出時將略過。',
+    toastDownloaded: '已下載 {name}',
+    toastCopiedIcs: '已複製 .ics 內容。',
+    toastCopiedLink: '已複製分享連結（僅本機編碼）。',
+    toastCopyFailed: '無法存取剪貼簿，請手動選取複製。',
+    toastLoadedSample: '已載入範例：{name}',
+    toastLoadedFromLink: '已從分享連結載入活動。',
+    toastReset: '已清空活動欄位。',
+    toastUidRenewed: '已產生新的活動 UID。',
+    toastTemplateSaved: '已儲存範本「{name}」。',
+    toastTemplateLoaded: '已載入範本「{name}」。',
+    toastTemplateDeleted: '已刪除範本。',
+    toastExportedJson: '已匯出 {n} 筆範本 JSON 備份。',
+    toastImportedJson: '已匯入 {n} 筆範本。',
+    toastImportFailed: '無法讀取此 JSON 備份檔，請確認格式。',
+    toastAlarmLimit: '最多可選擇 2 個提醒時間。',
+    confirmReset: '確定清空目前所有欄位並重新填寫嗎？',
+    confirmDeleteTemplate: '確定刪除範本「{name}」嗎？',
+    summaryDaily: '每天',
+    summaryDailyN: '每 {n} 天',
+    summaryWeekly: '每週',
+    summaryWeeklyN: '每 {n} 週',
+    summaryWeekdays: '每個工作日（週一至週五）',
+    summaryMonthly: '每月',
+    summaryMonthlyN: '每 {n} 個月',
+    summaryYearly: '每年',
+    summaryYearlyN: '每 {n} 年',
+    summaryOnDays: '（週{days}）',
+    summaryCount: '，共 {n} 次',
+    summaryUntil: '，直到 {date}'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return undefined; // Beta build ships en + zh-TW; fall back to en.
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : undefined;
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.IcsCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const MAX_OCTETS = 75;
+  const MAX_TEMPLATES = 50;
+  const MAX_HASH_LEN = 16384;
+  const WEEKDAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  const REMINDER_PRESETS = [0, 5, 10, 15, 30, 60, 120, 1440, 2880];
+  const STATUS_VALUES = ['CONFIRMED', 'TENTATIVE', 'CANCELLED'];
+  const TRANSP_VALUES = ['OPAQUE', 'TRANSPARENT'];
+  const FREQ_VALUES = ['NONE', 'DAILY', 'WEEKLY', 'WEEKDAYS', 'MONTHLY', 'YEARLY'];
+  const TIMEZONE_MODES = ['tzid', 'utc', 'floating'];
+
+  const COMMON_TIMEZONES = [
+    'UTC',
+    'Asia/Taipei',
+    'Asia/Hong_Kong',
+    'Asia/Tokyo',
+    'Asia/Seoul',
+    'Asia/Singapore',
+    'Asia/Shanghai',
+    'Asia/Bangkok',
+    'Asia/Kolkata',
+    'Asia/Dubai',
+    'Europe/London',
+    'Europe/Dublin',
+    'Europe/Paris',
+    'Europe/Berlin',
+    'Europe/Zurich',
+    'Europe/Amsterdam',
+    'Europe/Madrid',
+    'Europe/Rome',
+    'Europe/Stockholm',
+    'America/New_York',
+    'America/Chicago',
+    'America/Denver',
+    'America/Los_Angeles',
+    'America/Toronto',
+    'America/Vancouver',
+    'America/Sao_Paulo',
+    'America/Mexico_City',
+    'Australia/Sydney',
+    'Australia/Melbourne',
+    'Pacific/Auckland'
+  ];
+
+  const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  const decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;
+
+  function utf8BytesLength(str) {
+    if (encoder) return encoder.encode(str).length;
+    let bytes = 0;
+    for (const ch of str) {
+      const cp = ch.codePointAt(0);
+      if (cp <= 0x7f) bytes += 1;
+      else if (cp <= 0x7ff) bytes += 2;
+      else if (cp <= 0xffff) bytes += 3;
+      else bytes += 4;
+    }
+    return bytes;
+  }
+
+  function detectLocalTimezone() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && isValidTimeZone(tz)) return tz;
+    } catch {}
+    return 'UTC';
+  }
+
+  function isValidTimeZone(tz) {
+    if (typeof tz !== 'string' || !tz.trim()) return false;
+    if (tz === 'UTC') return true;
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getTimezoneOptions(currentTz) {
+    const set = new Set(COMMON_TIMEZONES);
+    const local = detectLocalTimezone();
+    if (local) set.add(local);
+    if (currentTz && isValidTimeZone(currentTz)) set.add(currentTz);
+    return Array.from(set);
+  }
+
+  function pad2(n) {
+    return String(Math.trunc(Math.abs(n))).padStart(2, '0');
+  }
+
+  function pad4(n) {
+    return String(Math.trunc(n)).padStart(4, '0');
+  }
+
+  function parseLocalDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const check = new Date(Date.UTC(y, mo - 1, d));
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() + 1 !== mo || check.getUTCDate() !== d) return null;
+    return { y, mo, d };
+  }
+
+  function parseLocalDateTime(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(str || '').trim());
+    if (!m) return null;
+    const datePart = parseLocalDate(`${m[1]}-${m[2]}-${m[3]}`);
+    if (!datePart) return null;
+    const h = Number(m[4]), mi = Number(m[5]), s = Number(m[6] || 0);
+    if (h > 23 || mi > 59 || s > 59) return null;
+    return { ...datePart, h, mi, s };
+  }
+
+  function formatDateInput(y, mo, d) {
+    return `${pad4(y)}-${pad2(mo)}-${pad2(d)}`;
+  }
+
+  function formatDateTimeInput(y, mo, d, h, mi) {
+    return `${pad4(y)}-${pad2(mo)}-${pad2(d)}T${pad2(h)}:${pad2(mi)}`;
+  }
+
+  function formatDateCompact(y, mo, d) {
+    return `${pad4(y)}${pad2(mo)}${pad2(d)}`;
+  }
+
+  function formatDateTimeCompact(y, mo, d, h, mi, s = 0) {
+    return `${pad4(y)}${pad2(mo)}${pad2(d)}T${pad2(h)}${pad2(mi)}${pad2(s)}`;
+  }
+
+  function formatUtcStamp(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return (
+      pad4(d.getUTCFullYear()) +
+      pad2(d.getUTCMonth() + 1) +
+      pad2(d.getUTCDate()) +
+      'T' +
+      pad2(d.getUTCHours()) +
+      pad2(d.getUTCMinutes()) +
+      pad2(d.getUTCSeconds()) +
+      'Z'
+    );
+  }
+
+  function addDaysToDate(dateStr, deltaDays) {
+    const p = parseLocalDate(dateStr);
+    if (!p) return '';
+    const d = new Date(Date.UTC(p.y, p.mo - 1, p.d + deltaDays));
+    return formatDateInput(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  }
+
+  function addMinutesToLocalDateTime(dtStr, minutes) {
+    const p = parseLocalDateTime(dtStr);
+    if (!p) return '';
+    const ms = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) + minutes * 60000;
+    const d = new Date(ms);
+    return formatDateTimeInput(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes());
+  }
+
+  function diffMinutesLocal(startStr, endStr) {
+    const a = parseLocalDateTime(startStr);
+    const b = parseLocalDateTime(endStr);
+    if (!a || !b) return 0;
+    const am = Date.UTC(a.y, a.mo - 1, a.d, a.h, a.mi, a.s);
+    const bm = Date.UTC(b.y, b.mo - 1, b.d, b.h, b.mi, b.s);
+    return Math.round((bm - am) / 60000);
+  }
+
+  function diffDaysLocal(startDateStr, endDateStr) {
+    const a = parseLocalDate(startDateStr);
+    const b = parseLocalDate(endDateStr);
+    if (!a || !b) return 0;
+    const am = Date.UTC(a.y, a.mo - 1, a.d);
+    const bm = Date.UTC(b.y, b.mo - 1, b.d);
+    return Math.round((bm - am) / 86400000);
+  }
+
+  function getWeekdayCodeFromDate(dateStr) {
+    const p = parseLocalDate(dateStr);
+    if (!p) return 'MO';
+    const day = new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay(); // 0=Sun..6=Sat
+    return ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][day];
+  }
+
+  const dtfCache = new Map();
+  function getPartsFormatter(timeZone) {
+    let fmt = dtfCache.get(timeZone);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      });
+      dtfCache.set(timeZone, fmt);
+    }
+    return fmt;
+  }
+
+  function getLocalParts(utcMs, timeZone) {
+    const parts = getPartsFormatter(timeZone).formatToParts(new Date(utcMs));
+    const map = {};
+    for (const part of parts) {
+      if (part.type !== 'literal') map[part.type] = Number(part.value);
+    }
+    const hour = map.hour === 24 ? 0 : map.hour;
+    return {
+      y: map.year,
+      mo: map.month,
+      d: map.day,
+      h: hour,
+      mi: map.minute,
+      s: map.second
+    };
+  }
+
+  function getTzName(utcMs, timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        timeZoneName: 'short'
+      }).formatToParts(new Date(utcMs));
+      const found = parts.find(p => p.type === 'timeZoneName')?.value || '';
+      const cleaned = found.replace(/[^A-Za-z0-9+\-]/g, '');
+      return cleaned || formatOffset(getOffsetMinutes(utcMs, timeZone));
+    } catch {
+      return formatOffset(getOffsetMinutes(utcMs, timeZone));
+    }
+  }
+
+  function getOffsetMinutes(utcMs, timeZone) {
+    if (timeZone === 'UTC') return 0;
+    const lp = getLocalParts(utcMs, timeZone);
+    const asUtc = Date.UTC(lp.y, lp.mo - 1, lp.d, lp.h, lp.mi, lp.s);
+    const roundedUtc = Math.floor(utcMs / 1000) * 1000;
+    return Math.round((asUtc - roundedUtc) / 60000);
+  }
+
+  function formatOffset(offsetMinutes) {
+    const sign = offsetMinutes < 0 ? '-' : '+';
+    const abs = Math.abs(Math.round(offsetMinutes));
+    const hh = Math.floor(abs / 60);
+    const mm = abs % 60;
+    return `${sign}${pad2(hh)}${pad2(mm)}`;
+  }
+
+  function formatOffsetColon(offsetMinutes) {
+    const sign = offsetMinutes < 0 ? '-' : '+';
+    const abs = Math.abs(Math.round(offsetMinutes));
+    const hh = Math.floor(abs / 60);
+    const mm = abs % 60;
+    return `${sign}${pad2(hh)}:${pad2(mm)}`;
+  }
+
+  function localWallTimeToUtcDate(dtStr, timeZone) {
+    const p = parseLocalDateTime(dtStr);
+    if (!p) return null;
+    const targetAsUtc = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+    if (!timeZone || timeZone === 'UTC') return new Date(targetAsUtc);
+    let guess = targetAsUtc;
+    for (let i = 0; i < 3; i++) {
+      const off = getOffsetMinutes(guess, timeZone);
+      const next = targetAsUtc - off * 60000;
+      if (next === guess) break;
+      guess = next;
+    }
+    return new Date(guess);
+  }
+
+  function formatIsoWithOffset(dtStr, timeZone) {
+    const utc = localWallTimeToUtcDate(dtStr, timeZone);
+    if (!utc) return '';
+    const p = parseLocalDateTime(dtStr);
+    const off = getOffsetMinutes(utc.getTime(), timeZone);
+    return `${pad4(p.y)}-${pad2(p.mo)}-${pad2(p.d)}T${pad2(p.h)}:${pad2(p.mi)}:00${formatOffsetColon(off)}`;
+  }
+
+  function buildVTimezone(timeZone, refYear) {
+    if (!timeZone || timeZone === 'UTC' || !isValidTimeZone(timeZone)) return [];
+    const year = Number.isInteger(refYear) && refYear >= 1970 && refYear <= 2100 ? refYear : new Date().getUTCFullYear();
+    const startMs = Date.UTC(year, 0, 1, 0, 0, 0);
+    const endMs = Date.UTC(year + 1, 0, 1, 0, 0, 0);
+    const stepMs = 12 * 3600000;
+    const transitions = [];
+    let prevOff = getOffsetMinutes(startMs, timeZone);
+    let prevMs = startMs;
+    for (let ms = startMs + stepMs; ms <= endMs; ms += stepMs) {
+      const off = getOffsetMinutes(ms, timeZone);
+      if (off !== prevOff) {
+        let lo = prevMs, hi = ms;
+        while (hi - lo > 60000) {
+          const mid = Math.floor((lo + hi) / 120000) * 60000;
+          if (getOffsetMinutes(mid, timeZone) === prevOff) lo = mid;
+          else hi = mid;
+        }
+        transitions.push({
+          utcMs: hi,
+          fromOff: prevOff,
+          toOff: off
+        });
+        prevOff = off;
+      }
+      prevMs = ms;
+    }
+
+    const lines = ['BEGIN:VTIMEZONE', `TZID:${timeZone}`];
+    if (transitions.length === 0) {
+      const off = getOffsetMinutes(startMs, timeZone);
+      const name = getTzName(startMs, timeZone);
+      lines.push(
+        'BEGIN:STANDARD',
+        'DTSTART:19700101T000000',
+        `TZOFFSETFROM:${formatOffset(off)}`,
+        `TZOFFSETTO:${formatOffset(off)}`,
+        `TZNAME:${name}`,
+        'END:STANDARD'
+      );
+    } else {
+      for (const tr of transitions) {
+        const isDaylight = tr.toOff > tr.fromOff;
+        const kind = isDaylight ? 'DAYLIGHT' : 'STANDARD';
+        // Local wall time at the instant of transition uses the pre-transition offset.
+        const preLocal = new Date(tr.utcMs + tr.fromOff * 60000);
+        const y = preLocal.getUTCFullYear();
+        const mo = preLocal.getUTCMonth() + 1;
+        const d = preLocal.getUTCDate();
+        const h = preLocal.getUTCHours();
+        const mi = preLocal.getUTCMinutes();
+        const dow = preLocal.getUTCDay(); // 0=SU..6=SA
+        const dowCode = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][dow];
+        const nth = Math.floor((d - 1) / 7) + 1;
+        const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+        const byDay = d + 7 > daysInMonth ? `-1${dowCode}` : `${nth}${dowCode}`;
+        const name = getTzName(tr.utcMs + 60000, timeZone);
+        lines.push(
+          `BEGIN:${kind}`,
+          `TZOFFSETFROM:${formatOffset(tr.fromOff)}`,
+          `TZOFFSETTO:${formatOffset(tr.toOff)}`,
+          `TZNAME:${name}`,
+          `DTSTART:${formatDateTimeCompact(y, mo, d, h, mi, 0)}`,
+          `RRULE:FREQ=YEARLY;BYMONTH=${mo};BYDAY=${byDay}`,
+          `END:${kind}`
+        );
+      }
+    }
+    lines.push('END:VTIMEZONE');
+    return lines;
+  }
+
+  function escapeIcsText(value) {
+    return String(value ?? '')
+      .replace(/\r\n|\r|\n/g, '\n')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\n/g, '\\n');
+  }
+
+  function sanitizeParamValue(value) {
+    return String(value ?? '').replace(/[\r\n":;]/g, ' ').trim();
+  }
+
+  function sanitizeEmail(value) {
+    const cleaned = String(value ?? '').trim().replace(/^mailto:/i, '');
+    if (!cleaned) return '';
+    return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(cleaned) ? cleaned : '';
+  }
+
+  function sanitizeUrl(value) {
+    const trimmed = String(value ?? '').trim();
+    if (!trimmed) return '';
+    try {
+      const u = new URL(trimmed);
+      if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+    } catch {}
+    return '';
+  }
+
+  function foldLine(line) {
+    const raw = String(line ?? '').replace(/\r|\n/g, '');
+    if (utf8BytesLength(raw) <= MAX_OCTETS) return [raw];
+    const parts = [];
+    let current = '';
+    let currentBytes = 0;
+    let limit = MAX_OCTETS;
+    for (const ch of raw) {
+      const chBytes = utf8BytesLength(ch);
+      if (current && currentBytes + chBytes > limit) {
+        parts.push(current);
+        current = ch;
+        currentBytes = chBytes;
+        limit = MAX_OCTETS - 1; // Leading space counts toward the 75-octet limit.
+      } else {
+        current += ch;
+        currentBytes += chBytes;
+      }
+    }
+    if (current) parts.push(current);
+    return parts.map((p, idx) => (idx === 0 ? p : ' ' + p));
+  }
+
+  function generateUid() {
+    let token = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      token = crypto.randomUUID();
+    } else if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      token = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    } else {
+      token = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+    return `ics-${token}@ics-builder.local`;
+  }
+
+  function slugifyFilename(title) {
+    const cleaned = String(title ?? '')
+      .trim()
+      .replace(/[<>:"/\\|?*\x00-\x1f]+/g, '-')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^\.+|[.\-\s]+$/g, '')
+      .slice(0, 60);
+    return (cleaned || 'event') + '.ics';
+  }
+
+  function cleanFilenameInput(name, fallbackTitle) {
+    const raw = String(name ?? '').trim().replace(/\.ics$/i, '');
+    return slugifyFilename(raw || fallbackTitle || 'event');
+  }
+
+  function formatTrigger(minutes) {
+    const m = Math.max(0, Math.round(Number(minutes) || 0));
+    if (m === 0) return 'PT0S';
+    if (m % 1440 === 0) return `-P${m / 1440}D`;
+    if (m % 60 === 0) return `-PT${m / 60}H`;
+    return `-PT${m}M`;
+  }
+
+  function normalizeAlarms(alarms) {
+    if (!Array.isArray(alarms)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const val of alarms) {
+      const n = Math.round(Number(val));
+      if (!Number.isFinite(n) || n < 0 || n > 43200 || seen.has(n)) continue;
+      seen.add(n);
+      out.push(n);
+      if (out.length >= 2) break;
+    }
+    return out;
+  }
+
+  function parseAttendees(input) {
+    if (Array.isArray(input)) input = input.join('\n');
+    const items = String(input ?? '')
+      .split(/[\n,;]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    for (const entry of items) {
+      let name = '';
+      let email = '';
+      const bracketMatch = /^(.*)<([^>]+)>$/.exec(entry);
+      if (bracketMatch) {
+        name = sanitizeParamValue(bracketMatch[1]);
+        email = sanitizeEmail(bracketMatch[2]);
+      } else {
+        email = sanitizeEmail(entry);
+      }
+      if (!email) continue;
+      const key = email.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ name, email });
+    }
+    return out;
+  }
+
+  function buildRRule(event) {
+    const freq = FREQ_VALUES.includes(event.freq) ? event.freq : 'NONE';
+    if (freq === 'NONE') return '';
+    const parts = [];
+    const interval = Math.max(1, Math.min(99, Math.round(Number(event.interval) || 1)));
+    if (freq === 'WEEKDAYS') {
+      parts.push('FREQ=WEEKLY');
+      parts.push('BYDAY=MO,TU,WE,TH,FR');
+    } else {
+      parts.push(`FREQ=${freq}`);
+      if (interval > 1) parts.push(`INTERVAL=${interval}`);
+      if (freq === 'WEEKLY') {
+        const days = Array.isArray(event.byDay)
+          ? WEEKDAYS.filter(d => event.byDay.includes(d))
+          : [];
+        if (days.length > 0) parts.push(`BYDAY=${days.join(',')}`);
+      }
+    }
+    if (event.repeatEnd === 'count') {
+      const count = Math.max(1, Math.min(999, Math.round(Number(event.repeatCount) || 1)));
+      parts.push(`COUNT=${count}`);
+    } else if (event.repeatEnd === 'until' && event.repeatUntil) {
+      const p = parseLocalDate(event.repeatUntil);
+      if (p) {
+        if (event.allDay) {
+          parts.push(`UNTIL=${formatDateCompact(p.y, p.mo, p.d)}`);
+        } else {
+          const endWall = `${event.repeatUntil}T23:59:59`;
+          const tz = event.tzMode === 'floating' ? 'UTC' : (event.timeZone || 'UTC');
+          const utc = localWallTimeToUtcDate(endWall, tz);
+          if (utc) parts.push(`UNTIL=${formatUtcStamp(utc)}`);
+        }
+      }
+    }
+    return parts.join(';');
+  }
+
+  function sanitizeEvent(raw, fallbackTz) {
+    const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const tz = isValidTimeZone(obj.timeZone) ? obj.timeZone : (fallbackTz || detectLocalTimezone());
+    const allDay = Boolean(obj.allDay);
+    const freq = FREQ_VALUES.includes(obj.freq) ? obj.freq : 'NONE';
+    const byDay = Array.isArray(obj.byDay)
+      ? WEEKDAYS.filter(d => obj.byDay.includes(d))
+      : [];
+    const repeatEnd = ['never', 'count', 'until'].includes(obj.repeatEnd) ? obj.repeatEnd : 'never';
+    const tzMode = TIMEZONE_MODES.includes(obj.tzMode) ? obj.tzMode : 'tzid';
+    const status = STATUS_VALUES.includes(obj.status) ? obj.status : 'CONFIRMED';
+    const transp = TRANSP_VALUES.includes(obj.transp) ? obj.transp : 'OPAQUE';
+
+    const now = new Date();
+    const fallbackStartDate = formatDateInput(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const fallbackStartDT = `${fallbackStartDate}T10:00`;
+    const fallbackEndDT = `${fallbackStartDate}T11:00`;
+
+    return {
+      uid: typeof obj.uid === 'string' && obj.uid.trim() && obj.uid.length <= 160 ? obj.uid.trim() : generateUid(),
+      title: typeof obj.title === 'string' ? obj.title.slice(0, 200) : '',
+      allDay,
+      startDate: parseLocalDate(obj.startDate) ? obj.startDate : fallbackStartDate,
+      endDate: parseLocalDate(obj.endDate) ? obj.endDate : fallbackStartDate,
+      startTime: parseLocalDateTime(obj.startTime) ? obj.startTime.slice(0, 16) : fallbackStartDT,
+      endTime: parseLocalDateTime(obj.endTime) ? obj.endTime.slice(0, 16) : fallbackEndDT,
+      timeZone: tz,
+      tzMode,
+      location: typeof obj.location === 'string' ? obj.location.slice(0, 300) : '',
+      description: typeof obj.description === 'string' ? obj.description.slice(0, 2000) : '',
+      url: typeof obj.url === 'string' ? obj.url.slice(0, 500) : '',
+      freq,
+      interval: Math.max(1, Math.min(99, Math.round(Number(obj.interval) || 1))),
+      byDay,
+      repeatEnd,
+      repeatCount: Math.max(1, Math.min(999, Math.round(Number(obj.repeatCount) || 5))),
+      repeatUntil: parseLocalDate(obj.repeatUntil) ? obj.repeatUntil : '',
+      alarms: normalizeAlarms(obj.alarms),
+      organizerName: typeof obj.organizerName === 'string' ? obj.organizerName.slice(0, 100) : '',
+      organizerEmail: typeof obj.organizerEmail === 'string' ? obj.organizerEmail.slice(0, 160) : '',
+      attendees: typeof obj.attendees === 'string' ? obj.attendees.slice(0, 1000) : '',
+      status,
+      transp,
+      filename: typeof obj.filename === 'string' ? obj.filename.slice(0, 80) : ''
+    };
+  }
+
+  function validateEvent(event) {
+    const errors = [];
+    const warnings = [];
+    if (!event.title.trim()) errors.push('errTitleRequired');
+    if (event.allDay) {
+      const s = parseLocalDate(event.startDate);
+      const e = parseLocalDate(event.endDate);
+      if (!s || !e) errors.push('errInvalidDate');
+      else if (diffDaysLocal(event.startDate, event.endDate) < 0) errors.push('errEndBeforeStart');
+    } else {
+      const s = parseLocalDateTime(event.startTime);
+      const e = parseLocalDateTime(event.endTime);
+      if (!s || !e) errors.push('errInvalidDate');
+      else if (diffMinutesLocal(event.startTime, event.endTime) <= 0) errors.push('errEndBeforeStart');
+    }
+    if (event.organizerEmail.trim() && !sanitizeEmail(event.organizerEmail)) {
+      warnings.push('warnInvalidOrganizerEmail');
+    }
+    if (event.url.trim() && !sanitizeUrl(event.url)) {
+      warnings.push('warnInvalidUrl');
+    }
+    if (event.freq !== 'NONE' && event.repeatEnd === 'until') {
+      const startRef = event.allDay ? event.startDate : event.startTime.slice(0, 10);
+      if (!event.repeatUntil || diffDaysLocal(startRef, event.repeatUntil) < 0) {
+        errors.push('errInvalidUntil');
+      }
+    }
+    return { errors, warnings };
+  }
+
+  function buildEventIcs(rawEvent, options = {}) {
+    const event = sanitizeEvent(rawEvent);
+    const { errors, warnings } = validateEvent(event);
+    const now = options.now instanceof Date ? options.now : new Date();
+    const alarmLabel = typeof options.alarmDescription === 'string' && options.alarmDescription.trim()
+      ? options.alarmDescription.trim()
+      : (event.title.trim() || 'Event reminder');
+
+    const rawLines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//TaiOne//ICS Builder//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+
+    const tz = event.timeZone || 'UTC';
+    const useTzid = !event.allDay && event.tzMode === 'tzid' && tz !== 'UTC' && isValidTimeZone(tz);
+    const useUtc = !event.allDay && (event.tzMode === 'utc' || (event.tzMode === 'tzid' && tz === 'UTC'));
+
+    if (useTzid) {
+      const s = parseLocalDateTime(event.startTime);
+      rawLines.push(...buildVTimezone(tz, s ? s.y : now.getUTCFullYear()));
+    }
+
+    rawLines.push('BEGIN:VEVENT');
+    rawLines.push(`UID:${event.uid}`);
+    rawLines.push(`DTSTAMP:${formatUtcStamp(now)}`);
+
+    if (event.allDay) {
+      const s = parseLocalDate(event.startDate);
+      const ePlusOneStr = addDaysToDate(event.endDate, 1);
+      const e = parseLocalDate(ePlusOneStr);
+      if (s && e) {
+        rawLines.push(`DTSTART;VALUE=DATE:${formatDateCompact(s.y, s.mo, s.d)}`);
+        rawLines.push(`DTEND;VALUE=DATE:${formatDateCompact(e.y, e.mo, e.d)}`);
+      }
+    } else {
+      const s = parseLocalDateTime(event.startTime);
+      const e = parseLocalDateTime(event.endTime);
+      if (s && e) {
+        if (useUtc) {
+          const sUtc = localWallTimeToUtcDate(event.startTime, tz);
+          const eUtc = localWallTimeToUtcDate(event.endTime, tz);
+          if (sUtc && eUtc) {
+            rawLines.push(`DTSTART:${formatUtcStamp(sUtc)}`);
+            rawLines.push(`DTEND:${formatUtcStamp(eUtc)}`);
+          }
+        } else if (useTzid) {
+          rawLines.push(`DTSTART;TZID=${tz}:${formatDateTimeCompact(s.y, s.mo, s.d, s.h, s.mi, 0)}`);
+          rawLines.push(`DTEND;TZID=${tz}:${formatDateTimeCompact(e.y, e.mo, e.d, e.h, e.mi, 0)}`);
+        } else {
+          // Floating local time (no Z, no TZID).
+          rawLines.push(`DTSTART:${formatDateTimeCompact(s.y, s.mo, s.d, s.h, s.mi, 0)}`);
+          rawLines.push(`DTEND:${formatDateTimeCompact(e.y, e.mo, e.d, e.h, e.mi, 0)}`);
+        }
+      }
+    }
+
+    const rrule = buildRRule(event);
+    if (rrule) rawLines.push(`RRULE:${rrule}`);
+
+    rawLines.push(`SUMMARY:${escapeIcsText(event.title.trim() || 'Untitled Event')}`);
+    if (event.location.trim()) rawLines.push(`LOCATION:${escapeIcsText(event.location.trim())}`);
+    if (event.description.trim()) rawLines.push(`DESCRIPTION:${escapeIcsText(event.description.trim())}`);
+
+    const cleanUrl = sanitizeUrl(event.url);
+    if (cleanUrl) rawLines.push(`URL:${cleanUrl}`);
+
+    rawLines.push(`STATUS:${event.status}`);
+    rawLines.push(`TRANSP:${event.transp}`);
+
+    const orgEmail = sanitizeEmail(event.organizerEmail);
+    if (orgEmail) {
+      const orgName = sanitizeParamValue(event.organizerName);
+      rawLines.push(orgName ? `ORGANIZER;CN="${orgName}":mailto:${orgEmail}` : `ORGANIZER:mailto:${orgEmail}`);
+    }
+
+    for (const att of parseAttendees(event.attendees)) {
+      rawLines.push(
+        att.name
+          ? `ATTENDEE;CN="${att.name}";ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:${att.email}`
+          : `ATTENDEE;ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:${att.email}`
+      );
+    }
+
+    for (const mins of event.alarms) {
+      rawLines.push(
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `TRIGGER:${formatTrigger(mins)}`,
+        `DESCRIPTION:${escapeIcsText(alarmLabel)}`,
+        'END:VALARM'
+      );
+    }
+
+    rawLines.push('END:VEVENT', 'END:VCALENDAR');
+
+    const foldedLines = [];
+    let foldedCount = 0;
+    let maxOctets = 0;
+    for (const line of rawLines) {
+      const chunks = foldLine(line);
+      if (chunks.length > 1) foldedCount += chunks.length - 1;
+      for (const c of chunks) {
+        const len = utf8BytesLength(c);
+        if (len > maxOctets) maxOctets = len;
+        foldedLines.push(c);
+      }
+    }
+
+    return {
+      ics: foldedLines.join('\r\n') + '\r\n',
+      filename: cleanFilenameInput(event.filename, event.title),
+      lineCount: foldedLines.length,
+      foldedCount,
+      maxOctets,
+      rrule,
+      hasRecurrence: Boolean(rrule),
+      hasAlarm: event.alarms.length > 0,
+      errors,
+      warnings
+    };
+  }
+
+  function buildCalendarLinks(rawEvent) {
+    const event = sanitizeEvent(rawEvent);
+    const title = event.title.trim() || 'Untitled Event';
+    const desc = event.description.trim();
+    const loc = event.location.trim();
+    const cleanUrl = sanitizeUrl(event.url);
+    const fullDesc = cleanUrl && !desc.includes(cleanUrl) ? (desc ? `${desc}\n\n${cleanUrl}` : cleanUrl) : desc;
+    const tz = event.timeZone || 'UTC';
+    const rrule = buildRRule(event);
+
+    // Google Calendar
+    const gParams = new URLSearchParams();
+    gParams.set('action', 'TEMPLATE');
+    gParams.set('text', title);
+    if (event.allDay) {
+      const s = parseLocalDate(event.startDate);
+      const ePlus = parseLocalDate(addDaysToDate(event.endDate, 1));
+      if (s && ePlus) {
+        gParams.set('dates', `${formatDateCompact(s.y, s.mo, s.d)}/${formatDateCompact(ePlus.y, ePlus.mo, ePlus.d)}`);
+      }
+    } else {
+      const sUtc = localWallTimeToUtcDate(event.startTime, event.tzMode === 'floating' ? detectLocalTimezone() : tz);
+      const eUtc = localWallTimeToUtcDate(event.endTime, event.tzMode === 'floating' ? detectLocalTimezone() : tz);
+      if (sUtc && eUtc) {
+        gParams.set('dates', `${formatUtcStamp(sUtc)}/${formatUtcStamp(eUtc)}`);
+      }
+      if (event.tzMode !== 'floating' && tz) gParams.set('ctz', tz);
+    }
+    if (fullDesc) gParams.set('details', fullDesc);
+    if (loc) gParams.set('location', loc);
+    if (rrule) gParams.set('recur', `RRULE:${rrule}`);
+    const google = `https://calendar.google.com/calendar/render?${gParams.toString()}`;
+
+    // Outlook.com / Microsoft 365
+    function makeOutlook(host) {
+      const oParams = new URLSearchParams();
+      oParams.set('rru', 'addevent');
+      oParams.set('path', '/calendar/action/compose');
+      oParams.set('subject', title);
+      if (event.allDay) {
+        oParams.set('allday', 'true');
+        oParams.set('startdt', event.startDate);
+        oParams.set('enddt', addDaysToDate(event.endDate, 1));
+      } else {
+        oParams.set('allday', 'false');
+        if (event.tzMode === 'floating') {
+          oParams.set('startdt', `${event.startTime}:00`);
+          oParams.set('enddt', `${event.endTime}:00`);
+        } else {
+          oParams.set('startdt', formatIsoWithOffset(event.startTime, tz));
+          oParams.set('enddt', formatIsoWithOffset(event.endTime, tz));
+        }
+      }
+      if (fullDesc) oParams.set('body', fullDesc);
+      if (loc) oParams.set('location', loc);
+      return `https://${host}/calendar/0/action/compose?${oParams.toString()}`;
+    }
+
+    // Yahoo Calendar
+    const yParams = new URLSearchParams();
+    yParams.set('v', '60');
+    yParams.set('title', title);
+    if (event.allDay) {
+      const s = parseLocalDate(event.startDate);
+      const ePlus = parseLocalDate(addDaysToDate(event.endDate, 1));
+      if (s && ePlus) {
+        yParams.set('st', formatDateCompact(s.y, s.mo, s.d));
+        yParams.set('et', formatDateCompact(ePlus.y, ePlus.mo, ePlus.d));
+        yParams.set('dur', 'allday');
+      }
+    } else {
+      const sUtc = localWallTimeToUtcDate(event.startTime, event.tzMode === 'floating' ? detectLocalTimezone() : tz);
+      const eUtc = localWallTimeToUtcDate(event.endTime, event.tzMode === 'floating' ? detectLocalTimezone() : tz);
+      if (sUtc && eUtc) {
+        yParams.set('st', formatUtcStamp(sUtc));
+        yParams.set('et', formatUtcStamp(eUtc));
+      }
+    }
+    if (fullDesc) yParams.set('desc', fullDesc);
+    if (loc) yParams.set('in_loc', loc);
+    const yahoo = `https://calendar.yahoo.com/?${yParams.toString()}`;
+
+    return {
+      google,
+      outlookLive: makeOutlook('outlook.live.com'),
+      outlookOffice: makeOutlook('outlook.office.com'),
+      yahoo
+    };
+  }
+
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = typeof btoa === 'function' ? btoa(bin) : Buffer.from(bytes).toString('base64');
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(b64url) {
+    const clean = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
+    const full = clean + pad;
+    if (typeof atob === 'function') {
+      const bin = atob(full);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    return new Uint8Array(Buffer.from(full, 'base64'));
+  }
+
+  function encodeEventHash(event) {
+    const clean = sanitizeEvent(event);
+    // Keep the hash compact by omitting empty defaults.
+    const payload = { v: 1 };
+    for (const [k, v] of Object.entries(clean)) {
+      if (k === 'uid') continue;
+      if (v === '' || v === false || (Array.isArray(v) && v.length === 0)) continue;
+      if (k === 'freq' && v === 'NONE') continue;
+      if (k === 'interval' && v === 1) continue;
+      if (k === 'repeatEnd' && v === 'never') continue;
+      if (k === 'repeatCount' && v === 5) continue;
+      if (k === 'tzMode' && v === 'tzid') continue;
+      if (k === 'status' && v === 'CONFIRMED') continue;
+      if (k === 'transp' && v === 'OPAQUE') continue;
+      payload[k] = v;
+    }
+    const json = JSON.stringify(payload);
+    const bytes = encoder ? encoder.encode(json) : new Uint8Array(Buffer.from(json, 'utf8'));
+    return '#e=' + bytesToBase64Url(bytes);
+  }
+
+  function decodeEventHash(hash) {
+    const raw = String(hash || '');
+    const m = /^#?e=([A-Za-z0-9\-_]+)$/.exec(raw.trim());
+    if (!m || m[1].length > MAX_HASH_LEN) return null;
+    try {
+      const bytes = base64UrlToBytes(m[1]);
+      const json = decoder ? decoder.decode(bytes) : Buffer.from(bytes).toString('utf8');
+      const parsed = JSON.parse(json);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return sanitizeEvent(parsed);
+    } catch {
+      return null;
+    }
+  }
+
+  function sanitizeTemplates(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const item of raw) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 64) : '';
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const name = typeof item.name === 'string' && item.name.trim()
+        ? item.name.trim().slice(0, 80)
+        : (typeof item.event?.title === 'string' && item.event.title.trim() ? item.event.title.trim().slice(0, 80) : 'Template');
+      const event = sanitizeEvent(item.event);
+      const savedAt = typeof item.savedAt === 'string' ? item.savedAt.slice(0, 40) : new Date().toISOString();
+      out.push({ id, name, savedAt, event });
+      if (out.length >= MAX_TEMPLATES) break;
+    }
+    return out;
+  }
+
+  function exportTemplatesBackup(templates) {
+    return JSON.stringify({
+      app: 'ics-builder',
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      templates: sanitizeTemplates(templates)
+    }, null, 2) + '\n';
+  }
+
+  function importTemplatesBackup(jsonText) {
+    if (typeof jsonText !== 'string' || !jsonText.trim()) return null;
+    try {
+      const parsed = JSON.parse(jsonText);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      if (parsed.app && parsed.app !== 'ics-builder') return null;
+      if (!Array.isArray(parsed.templates)) return null;
+      return sanitizeTemplates(parsed.templates);
+    } catch {
+      return null;
+    }
+  }
+
+  function getNextRoundedSlot(nowDate) {
+    const now = nowDate instanceof Date ? new Date(nowDate.getTime()) : new Date();
+    const minutes = now.getMinutes();
+    if (minutes > 0) now.setHours(now.getHours() + 1, 0, 0, 0);
+    else now.setSeconds(0, 0);
+    // Keep the default meeting inside comfortable daytime hours.
+    if (now.getHours() < 9) now.setHours(10, 0, 0, 0);
+    else if (now.getHours() >= 20) {
+      now.setDate(now.getDate() + 1);
+      now.setHours(10, 0, 0, 0);
+    }
+    const startDate = formatDateInput(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const startTime = formatDateTimeInput(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes());
+    return { startDate, startTime };
+  }
+
+  function getSamplePresets(lang = 'en', nowDate) {
+    const tz = detectLocalTimezone();
+    const slot = getNextRoundedSlot(nowDate);
+    const zh = lang === 'zh-TW';
+    const nextFriday = addDaysToDate(slot.startDate, 2);
+    const workshopEnd = addDaysToDate(nextFriday, 1);
+    const dow = getWeekdayCodeFromDate(slot.startDate);
+
+    return [
+      {
+        key: 'sync',
+        label: zh ? '團隊同步會議' : 'Team sync',
+        event: sanitizeEvent({
+          title: zh ? '每週產品同步會議' : 'Weekly Product Sync',
+          allDay: false,
+          startDate: slot.startDate,
+          endDate: slot.startDate,
+          startTime: slot.startTime,
+          endTime: addMinutesToLocalDateTime(slot.startTime, 45),
+          timeZone: tz,
+          tzMode: 'tzid',
+          location: 'https://meet.google.com/abc-defg-hij',
+          description: zh
+            ? '議程：\n1. 本週進度確認\n2. 設計與規格對齊\n3. 下週優先事項與風險'
+            : 'Agenda:\n1. Progress check-in\n2. Design & scope alignment\n3. Next week priorities and risks',
+          freq: 'WEEKLY',
+          interval: 1,
+          byDay: [dow],
+          repeatEnd: 'count',
+          repeatCount: 8,
+          alarms: [15],
+          status: 'CONFIRMED',
+          transp: 'OPAQUE'
+        }, tz)
+      },
+      {
+        key: 'offsite',
+        label: zh ? '跨日全天活動' : 'Multi-day all-day',
+        event: sanitizeEvent({
+          title: zh ? '年度設計工作坊' : 'Annual Design Workshop',
+          allDay: true,
+          startDate: nextFriday,
+          endDate: workshopEnd,
+          startTime: `${nextFriday}T09:00`,
+          endTime: `${nextFriday}T17:00`,
+          timeZone: tz,
+          tzMode: 'tzid',
+          location: zh ? '台北市信義區松菸創意聚落' : 'Studio Hall B, 120 Market St',
+          description: zh
+            ? '兩天實體工作坊，請攜帶筆電與充電器。含午餐與茶歇。'
+            : 'Two-day in-person workshop. Please bring your laptop and charger. Lunch provided.',
+          freq: 'NONE',
+          interval: 1,
+          byDay: [],
+          repeatEnd: 'never',
+          alarms: [1440],
+          status: 'CONFIRMED',
+          transp: 'OPAQUE'
+        }, tz)
+      },
+      {
+        key: 'review',
+        label: zh ? '每月例行提醒' : 'Monthly check-in',
+        event: sanitizeEvent({
+          title: zh ? '月度財務與帳單檢視' : 'Monthly Finance Review',
+          allDay: false,
+          startDate: slot.startDate,
+          endDate: slot.startDate,
+          startTime: slot.startTime,
+          endTime: addMinutesToLocalDateTime(slot.startTime, 30),
+          timeZone: tz,
+          tzMode: 'tzid',
+          location: zh ? '線上（個人行程）' : 'Home office',
+          description: zh
+            ? '確認信用卡帳單、訂閱項目續約與月底匯款。'
+            : 'Review card statements, active subscriptions, and upcoming transfers.',
+          freq: 'MONTHLY',
+          interval: 1,
+          byDay: [],
+          repeatEnd: 'never',
+          alarms: [1440, 30],
+          status: 'CONFIRMED',
+          transp: 'TRANSPARENT'
+        }, tz)
+      }
+    ];
+  }
+
+  return {
+    MAX_OCTETS,
+    MAX_TEMPLATES,
+    WEEKDAYS,
+    REMINDER_PRESETS,
+    COMMON_TIMEZONES,
+    STATUS_VALUES,
+    TRANSP_VALUES,
+    FREQ_VALUES,
+    TIMEZONE_MODES,
+    utf8BytesLength,
+    detectLocalTimezone,
+    isValidTimeZone,
+    getTimezoneOptions,
+    parseLocalDate,
+    parseLocalDateTime,
+    formatDateInput,
+    formatDateTimeInput,
+    formatDateCompact,
+    formatDateTimeCompact,
+    formatUtcStamp,
+    addDaysToDate,
+    addMinutesToLocalDateTime,
+    diffMinutesLocal,
+    diffDaysLocal,
+    getWeekdayCodeFromDate,
+    getOffsetMinutes,
+    formatOffset,
+    formatOffsetColon,
+    localWallTimeToUtcDate,
+    formatIsoWithOffset,
+    buildVTimezone,
+    escapeIcsText,
+    sanitizeEmail,
+    sanitizeUrl,
+    foldLine,
+    generateUid,
+    slugifyFilename,
+    cleanFilenameInput,
+    formatTrigger,
+    normalizeAlarms,
+    parseAttendees,
+    buildRRule,
+    sanitizeEvent,
+    validateEvent,
+    buildEventIcs,
+    buildCalendarLinks,
+    encodeEventHash,
+    decodeEventHash,
+    sanitizeTemplates,
+    exportTemplatesBackup,
+    importTemplatesBackup,
+    getSamplePresets
+  };
+});
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'ics-builder.language';
+const DRAFT_KEY = 'ics-builder.draft';
+const TEMPLATES_KEY = 'ics-builder.templates';
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function showToast(message, durationMs = 2000) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:ics-builder:v001:' + LANG_KEY)); } catch {}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tr(key, vars) {
+  const dict = messages[currentLang()] || messages.en;
+  let text = dict[key] ?? messages.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.replaceAll('{' + k + '}', String(v));
+    }
+  }
+  return text;
+}
+
+const versionLabel = () => `${RELEASE} · Beta`;
+el('version').textContent = versionLabel();
+const activeVerEl = el('activeVersion');
+if (activeVerEl) activeVerEl.textContent = versionLabel();
+
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+// Safe storage helpers (corrupt saved data must self-heal).
+function readJsonStorage(key) {
+  try {
+    const raw = localStorage.getItem('archive:ics-builder:v001:' + key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonStorage(key, value) {
+  try {
+    localStorage.setItem('archive:ics-builder:v001:' + key, JSON.stringify(value));
+  } catch {}
+}
+
+let dirtySinceLoad = false;
+function hasUnsavedWork() {
+  return dirtySinceLoad && Boolean(state.event.title.trim());
+}
+
+function loadInitialEvent() {
+  const fromHash = IcsCore.decodeEventHash(location.hash);
+  if (fromHash) {
+    return { event: fromHash, source: 'hash' };
+  }
+  const saved = readJsonStorage(DRAFT_KEY);
+  if (saved && typeof saved === 'object' && !Array.isArray(saved) && typeof saved.title === 'string') {
+    return { event: IcsCore.sanitizeEvent(saved), source: 'draft' };
+  }
+  const sample = IcsCore.getSamplePresets(currentLang())[0];
+  return { event: sample.event, source: 'sample' };
+}
+
+const init = loadInitialEvent();
+const state = {
+  event: init.event,
+  templates: IcsCore.sanitizeTemplates(readJsonStorage(TEMPLATES_KEY)),
+  lastDurationMinutes: Math.max(15, IcsCore.diffMinutesLocal(init.event.startTime, init.event.endTime) || 45),
+  lastDurationDays: Math.max(0, IcsCore.diffDaysLocal(init.event.startDate, init.event.endDate)),
+  lastBuilt: null
+};
+
+// Populate timezone selector.
+function populateTimezones() {
+  const tzSelect = el('evTimezone');
+  const currentTz = state.event.timeZone || IcsCore.detectLocalTimezone();
+  const options = IcsCore.getTimezoneOptions(currentTz);
+  tzSelect.innerHTML = '';
+  for (const tz of options) {
+    let label = tz;
+    if (tz !== 'UTC') {
+      try {
+        const off = IcsCore.formatOffsetColon(IcsCore.getOffsetMinutes(Date.now(), tz));
+        label = `${tz} (UTC${off})`;
+      } catch {}
+    } else {
+      label = 'UTC (UTC+00:00)';
+    }
+    tzSelect.add(new Option(label, tz));
+  }
+  tzSelect.value = currentTz;
+}
+
+// Render dynamic sample & reminder chips.
+function renderSampleButtons() {
+  const wrap = el('sampleButtons');
+  wrap.innerHTML = '';
+  const presets = IcsCore.getSamplePresets(currentLang());
+  for (const preset of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.textContent = preset.label;
+    btn.dataset.sample = preset.key;
+    btn.onclick = () => {
+      const fresh = IcsCore.getSamplePresets(currentLang()).find(p => p.key === preset.key);
+      if (!fresh) return;
+      state.event = fresh.event;
+      state.lastDurationMinutes = Math.max(15, IcsCore.diffMinutesLocal(fresh.event.startTime, fresh.event.endTime) || 45);
+      state.lastDurationDays = Math.max(0, IcsCore.diffDaysLocal(fresh.event.startDate, fresh.event.endDate));
+      dirtySinceLoad = false;
+      syncInputsFromEvent();
+      saveDraftAndRender();
+      showToast(tr('toastLoadedSample', { name: fresh.label }));
+    };
+    wrap.append(btn);
+  }
+}
+
+function renderAlarmButtons() {
+  const wrap = el('alarmButtons');
+  wrap.innerHTML = '';
+  for (const mins of IcsCore.REMINDER_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.dataset.alarm = String(mins);
+    const active = state.event.alarms.includes(mins);
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = tr('alarm' + mins);
+    btn.onclick = () => {
+      const idx = state.event.alarms.indexOf(mins);
+      if (idx >= 0) {
+        state.event.alarms.splice(idx, 1);
+      } else {
+        if (state.event.alarms.length >= 2) {
+          showToast(tr('toastAlarmLimit'));
+          return;
+        }
+        state.event.alarms.push(mins);
+      }
+      dirtySinceLoad = true;
+      renderAlarmButtons();
+      saveDraftAndRender();
+    };
+    wrap.append(btn);
+  }
+}
+
+function syncInputsFromEvent() {
+  const ev = state.event;
+  el('evTitle').value = ev.title;
+  el('evLocation').value = ev.location;
+  el('evDescription').value = ev.description;
+  el('evAllDay').checked = ev.allDay;
+  el('evStartTime').value = ev.startTime;
+  el('evEndTime').value = ev.endTime;
+  el('evStartDate').value = ev.startDate;
+  el('evEndDate').value = ev.endDate;
+  populateTimezones();
+  el('evTzMode').value = ev.tzMode;
+  el('evFreq').value = ev.freq;
+  el('evInterval').value = String(ev.interval);
+  el('evRepeatEnd').value = ev.repeatEnd;
+  el('evRepeatCount').value = String(ev.repeatCount);
+  el('evRepeatUntil').value = ev.repeatUntil || IcsCore.addDaysToDate(ev.allDay ? ev.startDate : ev.startTime.slice(0, 10), 30);
+  el('evUrl').value = ev.url;
+  el('evOrgName').value = ev.organizerName;
+  el('evOrgEmail').value = ev.organizerEmail;
+  el('evAttendees').value = ev.attendees;
+  el('evStatus').value = ev.status;
+  el('evTransp').value = ev.transp;
+  el('evFilename').value = ev.filename;
+  el('evUidDisplay').textContent = ev.uid;
+
+  for (const btn of el('weekdayButtons').querySelectorAll('button[data-day]')) {
+    const active = ev.byDay.includes(btn.dataset.day);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+  renderAlarmButtons();
+  updateVisibility();
+}
+
+function updateVisibility() {
+  const ev = state.event;
+  el('startTimeWrap').hidden = ev.allDay;
+  el('endTimeWrap').hidden = ev.allDay;
+  el('durationRow').hidden = ev.allDay;
+  el('tzRow').hidden = ev.allDay;
+  el('startDateWrap').hidden = !ev.allDay;
+  el('endDateWrap').hidden = !ev.allDay;
+
+  const hasRepeat = ev.freq !== 'NONE';
+  el('intervalWrap').hidden = !hasRepeat || ev.freq === 'WEEKDAYS';
+  el('byDayWrap').hidden = ev.freq !== 'WEEKLY';
+  el('repeatEndWrap').hidden = !hasRepeat;
+  el('repeatCountWrap').hidden = !hasRepeat || ev.repeatEnd !== 'count';
+  el('repeatUntilWrap').hidden = !hasRepeat || ev.repeatEnd !== 'until';
+
+  const unitKey = 'intervalUnit' + (ev.freq === 'WEEKDAYS' ? 'WEEKLY' : ev.freq);
+  if (messages[currentLang()][unitKey] || messages.en[unitKey]) {
+    el('intervalUnitLabel').textContent = tr(unitKey);
+  }
+
+  // Highlight matching quick duration chip
+  const dur = ev.allDay ? -1 : IcsCore.diffMinutesLocal(ev.startTime, ev.endTime);
+  for (const btn of el('durationButtons').querySelectorAll('button[data-duration]')) {
+    const match = Number(btn.dataset.duration) === dur;
+    btn.classList.toggle('active', match);
+    btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+  }
+}
+
+function formatDurationLabel() {
+  const ev = state.event;
+  if (ev.allDay) {
+    const days = IcsCore.diffDaysLocal(ev.startDate, ev.endDate) + 1;
+    return days > 0 ? tr('durationDays', { n: days }) : '';
+  }
+  const mins = IcsCore.diffMinutesLocal(ev.startTime, ev.endTime);
+  if (mins <= 0) return '';
+  if (mins < 60) return tr('durationMinutes', { n: mins });
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m === 0 ? tr('durationHours', { n: h }) : tr('durationHoursMinutes', { h, m });
+}
+
+function formatRecurrenceSummary() {
+  const ev = state.event;
+  if (ev.freq === 'NONE') return '';
+  const n = Math.max(1, ev.interval);
+  let base = '';
+  if (ev.freq === 'WEEKDAYS') {
+    base = tr('summaryWeekdays');
+  } else {
+    const cap = ev.freq[0] + ev.freq.slice(1).toLowerCase();
+    base = n === 1 ? tr('summary' + cap) : tr('summary' + cap + 'N', { n });
+  }
+  if (ev.freq === 'WEEKLY' && ev.byDay.length > 0) {
+    const sep = currentLang() === 'zh-TW' ? '、' : ', ';
+    const dayText = ev.byDay.map(d => tr('day' + d)).join(sep);
+    base += (currentLang() === 'zh-TW' ? '' : ' ') + tr('summaryOnDays', { days: dayText });
+  }
+  if (ev.repeatEnd === 'count') {
+    base += (currentLang() === 'zh-TW' ? '' : ', ') + tr('summaryCount', { n: ev.repeatCount });
+  } else if (ev.repeatEnd === 'until' && ev.repeatUntil) {
+    base += (currentLang() === 'zh-TW' ? '' : ', ') + tr('summaryUntil', { date: ev.repeatUntil });
+  }
+  return base;
+}
+
+function formatPreviewTimeAndTile() {
+  const ev = state.event;
+  const lang = currentLang();
+  const locale = lang === 'zh-TW' ? 'zh-TW' : 'en-US';
+  if (ev.allDay) {
+    const s = IcsCore.parseLocalDate(ev.startDate);
+    const e = IcsCore.parseLocalDate(ev.endDate);
+    if (s) {
+      const sd = new Date(Date.UTC(s.y, s.mo - 1, s.d));
+      el('tileMonth').textContent = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(sd).toUpperCase();
+      el('tileDay').textContent = String(s.d);
+      el('tileDow').textContent = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(sd);
+      const startFmt = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(sd);
+      if (e && ev.endDate !== ev.startDate) {
+        const ed = new Date(Date.UTC(e.y, e.mo - 1, e.d));
+        const endFmt = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(ed);
+        return `${startFmt} – ${endFmt}`;
+      }
+      return startFmt;
+    }
+    return '';
+  }
+  const s = IcsCore.parseLocalDateTime(ev.startTime);
+  const e = IcsCore.parseLocalDateTime(ev.endTime);
+  if (!s) return '';
+  const sd = new Date(Date.UTC(s.y, s.mo - 1, s.d));
+  el('tileMonth').textContent = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(sd).toUpperCase();
+  el('tileDay').textContent = String(s.d);
+  el('tileDow').textContent = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(sd);
+  const datePart = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(sd);
+  const st = `${String(s.h).padStart(2, '0')}:${String(s.mi).padStart(2, '0')}`;
+  let timeRange = st;
+  if (e) {
+    const et = `${String(e.h).padStart(2, '0')}:${String(e.mi).padStart(2, '0')}`;
+    const sameDay = s.y === e.y && s.mo === e.mo && s.d === e.d;
+    timeRange = sameDay ? `${st}–${et}` : `${st} – ${ev.endTime.replace('T', ' ')}`;
+  }
+  const tzSuffix = ev.tzMode === 'floating' ? '' : ` (${ev.tzMode === 'utc' ? 'UTC' : ev.timeZone})`;
+  return `${datePart} · ${timeRange}${tzSuffix}`;
+}
+
+function renderPreview() {
+  const ev = state.event;
+  const built = IcsCore.buildEventIcs(ev);
+  state.lastBuilt = built;
+
+  el('durationBadge').textContent = formatDurationLabel();
+  el('previewTitle').textContent = ev.title.trim() || tr('untitledPreview');
+  el('previewTime').textContent = formatPreviewTimeAndTile();
+
+  const recurText = formatRecurrenceSummary();
+  el('previewRecur').hidden = !recurText;
+  el('previewRecur').textContent = recurText;
+
+  el('previewLocation').textContent = ev.location.trim() || tr('noLocation');
+
+  const badges = el('previewBadges');
+  badges.innerHTML = '';
+  if (ev.allDay) addMiniBadge(badges, tr('badgeAllDay'));
+  if (built.hasRecurrence) addMiniBadge(badges, tr('badgeRecurring'));
+  if (ev.alarms.length > 0) addMiniBadge(badges, tr('badgeAlarms', { n: ev.alarms.length }));
+  if (ev.status !== 'CONFIRMED') addMiniBadge(badges, tr('status' + ev.status));
+
+  const valBox = el('validationBox');
+  const msgs = [...built.errors.map(k => tr(k)), ...built.warnings.map(k => tr(k))];
+  valBox.hidden = msgs.length === 0;
+  valBox.textContent = msgs.join(' ');
+
+  const hasError = built.errors.length > 0;
+  el('downloadIcs').disabled = hasError;
+  el('copyIcs').disabled = hasError;
+  el('copyLink').disabled = hasError;
+
+  const links = IcsCore.buildCalendarLinks(ev);
+  const linkMap = {
+    linkGoogle: links.google,
+    linkOutlookLive: links.outlookLive,
+    linkOutlookOffice: links.outlookOffice,
+    linkYahoo: links.yahoo
+  };
+  for (const [id, url] of Object.entries(linkMap)) {
+    const a = el(id);
+    a.setAttribute('href', url);
+    a.setAttribute('aria-disabled', hasError ? 'true' : 'false');
+  }
+
+  const caveat = el('linkCaveat');
+  if (built.hasRecurrence) {
+    caveat.hidden = false;
+    caveat.textContent = tr('linkCaveatRecur');
+  } else if (built.hasAlarm) {
+    caveat.hidden = false;
+    caveat.textContent = tr('linkCaveatAlarm');
+  } else {
+    caveat.hidden = true;
+    caveat.textContent = '';
+  }
+
+  const metaParts = [
+    tr('metaRfc'),
+    tr('metaLines', { n: built.lineCount }),
+    tr('metaFolded', { n: built.foldedCount })
+  ];
+  if (ev.allDay) metaParts.push(tr('metaAllDayNote'));
+  el('rawMeta').textContent = metaParts.join(' · ');
+  el('icsOutput').textContent = built.ics;
+}
+
+function addMiniBadge(parent, text) {
+  const span = document.createElement('span');
+  span.className = 'mini-badge';
+  span.textContent = text;
+  parent.append(span);
+}
+
+function renderTemplates() {
+  const list = el('templateList');
+  list.innerHTML = '';
+  el('templatesCount').textContent = tr('templatesCount', { n: state.templates.length });
+  el('templatesEmpty').hidden = state.templates.length > 0;
+  for (const tpl of state.templates) {
+    const li = document.createElement('li');
+    li.className = 'template-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'template-meta';
+    const name = document.createElement('span');
+    name.className = 'template-name';
+    name.textContent = tpl.name;
+    const sub = document.createElement('span');
+    sub.className = 'template-sub';
+    sub.textContent = tpl.event.allDay
+      ? `${tpl.event.startDate} · ${tr('badgeAllDay')}`
+      : `${tpl.event.startTime.replace('T', ' ')}${tpl.event.freq !== 'NONE' ? ' · ' + tr('freq' + tpl.event.freq) : ''}`;
+    meta.append(name, sub);
+
+    const btns = document.createElement('div');
+    btns.className = 'template-btns';
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'secondary-btn compact-btn';
+    loadBtn.textContent = tr('btnLoadTemplate');
+    loadBtn.onclick = () => {
+      state.event = IcsCore.sanitizeEvent({ ...tpl.event, uid: IcsCore.generateUid() });
+      dirtySinceLoad = false;
+      syncInputsFromEvent();
+      saveDraftAndRender();
+      showToast(tr('toastTemplateLoaded', { name: tpl.name }));
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'ghost-btn danger-text compact-btn';
+    delBtn.textContent = tr('btnDeleteTemplate');
+    delBtn.onclick = () => {
+      if (!confirm(tr('confirmDeleteTemplate', { name: tpl.name }))) return;
+      state.templates = state.templates.filter(item => item.id !== tpl.id);
+      writeJsonStorage(TEMPLATES_KEY, state.templates);
+      renderTemplates();
+      showToast(tr('toastTemplateDeleted'));
+    };
+
+    btns.append(loadBtn, delBtn);
+    li.append(meta, btns);
+    list.append(li);
+  }
+}
+
+function saveDraftAndRender() {
+  writeJsonStorage(DRAFT_KEY, state.event);
+  updateVisibility();
+  renderPreview();
+}
+
+function bindField(id, handler) {
+  const node = el(id);
+  const evt = node.tagName === 'SELECT' || node.type === 'checkbox' || node.type === 'date' || node.type === 'datetime-local'
+    ? 'change'
+    : 'input';
+  node.addEventListener(evt, () => {
+    dirtySinceLoad = true;
+    handler(node);
+    saveDraftAndRender();
+  });
+  if (evt === 'change' && (node.type === 'date' || node.type === 'datetime-local')) {
+    node.addEventListener('input', () => {
+      dirtySinceLoad = true;
+      handler(node);
+      saveDraftAndRender();
+    });
+  }
+}
+
+bindField('evTitle', n => { state.event.title = n.value; });
+bindField('evLocation', n => { state.event.location = n.value; });
+bindField('evDescription', n => { state.event.description = n.value; });
+bindField('evAllDay', n => {
+  const toAllDay = n.checked;
+  state.event.allDay = toAllDay;
+  if (toAllDay) {
+    state.event.startDate = state.event.startTime.slice(0, 10) || state.event.startDate;
+    state.event.endDate = state.event.endTime.slice(0, 10) || state.event.startDate;
+    if (IcsCore.diffDaysLocal(state.event.startDate, state.event.endDate) < 0) {
+      state.event.endDate = state.event.startDate;
+    }
+  } else {
+    state.event.startTime = `${state.event.startDate}T09:00`;
+    state.event.endTime = IcsCore.addMinutesToLocalDateTime(state.event.startTime, state.lastDurationMinutes || 60);
+  }
+  el('evStartDate').value = state.event.startDate;
+  el('evEndDate').value = state.event.endDate;
+  el('evStartTime').value = state.event.startTime;
+  el('evEndTime').value = state.event.endTime;
+});
+
+bindField('evStartTime', n => {
+  if (!IcsCore.parseLocalDateTime(n.value)) return;
+  const oldDur = state.lastDurationMinutes || 60;
+  state.event.startTime = n.value.slice(0, 16);
+  const nextEnd = IcsCore.addMinutesToLocalDateTime(state.event.startTime, oldDur);
+  if (nextEnd) {
+    state.event.endTime = nextEnd;
+    el('evEndTime').value = nextEnd;
+  }
+});
+
+bindField('evEndTime', n => {
+  if (!IcsCore.parseLocalDateTime(n.value)) return;
+  state.event.endTime = n.value.slice(0, 16);
+  const dur = IcsCore.diffMinutesLocal(state.event.startTime, state.event.endTime);
+  if (dur > 0) state.lastDurationMinutes = dur;
+});
+
+bindField('evStartDate', n => {
+  if (!IcsCore.parseLocalDate(n.value)) return;
+  state.event.startDate = n.value;
+  const nextEnd = IcsCore.addDaysToDate(n.value, Math.max(0, state.lastDurationDays));
+  if (nextEnd) {
+    state.event.endDate = nextEnd;
+    el('evEndDate').value = nextEnd;
+  }
+});
+
+bindField('evEndDate', n => {
+  if (!IcsCore.parseLocalDate(n.value)) return;
+  state.event.endDate = n.value;
+  const days = IcsCore.diffDaysLocal(state.event.startDate, state.event.endDate);
+  if (days >= 0) state.lastDurationDays = days;
+});
+
+bindField('evTimezone', n => { state.event.timeZone = n.value; });
+bindField('evTzMode', n => { state.event.tzMode = n.value; });
+
+bindField('evFreq', n => {
+  state.event.freq = n.value;
+  if (n.value === 'WEEKLY' && state.event.byDay.length === 0) {
+    const startDate = state.event.allDay ? state.event.startDate : state.event.startTime.slice(0, 10);
+    state.event.byDay = [IcsCore.getWeekdayCodeFromDate(startDate)];
+    for (const btn of el('weekdayButtons').querySelectorAll('button[data-day]')) {
+      btn.setAttribute('aria-pressed', state.event.byDay.includes(btn.dataset.day) ? 'true' : 'false');
+    }
+  }
+});
+
+bindField('evInterval', n => {
+  const num = Math.max(1, Math.min(99, Math.round(Number(n.value) || 1)));
+  state.event.interval = num;
+});
+
+bindField('evRepeatEnd', n => {
+  state.event.repeatEnd = n.value;
+  if (n.value === 'until' && !state.event.repeatUntil) {
+    const base = state.event.allDay ? state.event.startDate : state.event.startTime.slice(0, 10);
+    const suggested = IcsCore.addDaysToDate(base, 30);
+    state.event.repeatUntil = suggested;
+    el('evRepeatUntil').value = suggested;
+  }
+});
+
+bindField('evRepeatCount', n => {
+  state.event.repeatCount = Math.max(1, Math.min(999, Math.round(Number(n.value) || 1)));
+});
+
+bindField('evRepeatUntil', n => { state.event.repeatUntil = n.value; });
+bindField('evUrl', n => { state.event.url = n.value; });
+bindField('evOrgName', n => { state.event.organizerName = n.value; });
+bindField('evOrgEmail', n => { state.event.organizerEmail = n.value; });
+bindField('evAttendees', n => { state.event.attendees = n.value; });
+bindField('evStatus', n => { state.event.status = n.value; });
+bindField('evTransp', n => { state.event.transp = n.value; });
+bindField('evFilename', n => { state.event.filename = n.value; });
+
+for (const btn of el('durationButtons').querySelectorAll('button[data-duration]')) {
+  btn.addEventListener('click', () => {
+    const mins = Number(btn.dataset.duration);
+    if (!Number.isFinite(mins) || mins <= 0) return;
+    dirtySinceLoad = true;
+    state.lastDurationMinutes = mins;
+    state.event.endTime = IcsCore.addMinutesToLocalDateTime(state.event.startTime, mins);
+    el('evEndTime').value = state.event.endTime;
+    saveDraftAndRender();
+  });
+}
+
+for (const btn of el('weekdayButtons').querySelectorAll('button[data-day]')) {
+  btn.addEventListener('click', () => {
+    dirtySinceLoad = true;
+    const day = btn.dataset.day;
+    const has = state.event.byDay.includes(day);
+    if (has && state.event.byDay.length > 1) {
+      state.event.byDay = state.event.byDay.filter(d => d !== day);
+    } else if (!has) {
+      state.event.byDay = IcsCore.WEEKDAYS.filter(d => state.event.byDay.includes(d) || d === day);
+    }
+    for (const b of el('weekdayButtons').querySelectorAll('button[data-day]')) {
+      b.setAttribute('aria-pressed', state.event.byDay.includes(b.dataset.day) ? 'true' : 'false');
+    }
+    saveDraftAndRender();
+  });
+}
+
+el('eventForm').addEventListener('submit', e => e.preventDefault());
+
+el('regenUid').addEventListener('click', () => {
+  state.event.uid = IcsCore.generateUid();
+  el('evUidDisplay').textContent = state.event.uid;
+  saveDraftAndRender();
+  showToast(tr('toastUidRenewed'));
+});
+
+el('resetEvent').addEventListener('click', () => {
+  const hasContent = Boolean(state.event.title.trim() || state.event.location.trim() || state.event.description.trim());
+  if (hasContent && !confirm(tr('confirmReset'))) return;
+  const tz = state.event.timeZone || IcsCore.detectLocalTimezone();
+  const slot = IcsCore.getSamplePresets(currentLang())[0].event;
+  state.event = IcsCore.sanitizeEvent({
+    uid: IcsCore.generateUid(),
+    title: '',
+    allDay: false,
+    startDate: slot.startDate,
+    endDate: slot.startDate,
+    startTime: slot.startTime,
+    endTime: IcsCore.addMinutesToLocalDateTime(slot.startTime, 60),
+    timeZone: tz,
+    tzMode: 'tzid',
+    alarms: [15]
+  }, tz);
+  dirtySinceLoad = false;
+  syncInputsFromEvent();
+  saveDraftAndRender();
+  el('evTitle').focus();
+  showToast(tr('toastReset'));
+});
+
+el('downloadIcs').addEventListener('click', () => {
+  const built = IcsCore.buildEventIcs(state.event);
+  if (built.errors.length > 0) return;
+  const blob = new Blob([built.ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = built.filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(tr('toastDownloaded', { name: built.filename }));
+});
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.append(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  return ok;
+}
+
+el('copyIcs').addEventListener('click', async () => {
+  const built = IcsCore.buildEventIcs(state.event);
+  if (built.errors.length > 0) return;
+  try {
+    await copyText(built.ics);
+    showToast(tr('toastCopiedIcs'));
+  } catch {
+    el('rawDetails').open = true;
+    showToast(tr('toastCopyFailed'));
+  }
+});
+
+el('copyLink').addEventListener('click', async () => {
+  const built = IcsCore.buildEventIcs(state.event);
+  if (built.errors.length > 0) return;
+  const hash = IcsCore.encodeEventHash(state.event);
+  const base = location.href.split('#')[0];
+  const url = base + hash;
+  try {
+    await copyText(url);
+    showToast(tr('toastCopiedLink'));
+  } catch {
+    showToast(tr('toastCopyFailed'));
+  }
+});
+
+el('saveTemplate').addEventListener('click', () => {
+  const defaultName = state.event.title.trim() || tr('untitledPreview');
+  const entered = prompt(tr('promptTemplateName'), defaultName);
+  if (entered === null) return;
+  const name = entered.trim().slice(0, 80) || defaultName;
+  const entry = {
+    id: 'tpl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+    name,
+    savedAt: new Date().toISOString(),
+    event: IcsCore.sanitizeEvent({ ...state.event, uid: IcsCore.generateUid() })
+  };
+  state.templates = IcsCore.sanitizeTemplates([entry, ...state.templates]);
+  writeJsonStorage(TEMPLATES_KEY, state.templates);
+  renderTemplates();
+  showToast(tr('toastTemplateSaved', { name }));
+});
+
+el('exportJson').addEventListener('click', () => {
+  const json = IcsCore.exportTemplatesBackup(state.templates);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = 'ics-builder-templates.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(tr('toastExportedJson', { n: state.templates.length }));
+});
+
+el('importJson').addEventListener('click', () => {
+  el('importJsonInput').value = '';
+  el('importJsonInput').click();
+});
+
+el('importJsonInput').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const imported = IcsCore.importTemplatesBackup(text);
+    if (!imported) {
+      showToast(tr('toastImportFailed'));
+      return;
+    }
+    state.templates = IcsCore.sanitizeTemplates([...imported, ...state.templates]);
+    writeJsonStorage(TEMPLATES_KEY, state.templates);
+    renderTemplates();
+    showToast(tr('toastImportedJson', { n: imported.length }));
+  } catch {
+    showToast(tr('toastImportFailed'));
+  }
+});
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  const descMeta = document.querySelector('meta[name="description"]');
+  if (descMeta) descMeta.setAttribute('content', t.metaDescription);
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-placeholder]')) {
+    const key = node.dataset.placeholder;
+    if (t[key] !== undefined) node.setAttribute('placeholder', t[key]);
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'ics-builder', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderSampleButtons();
+  renderAlarmButtons();
+  renderTemplates();
+  updateVisibility();
+  renderPreview();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:ics-builder:v001:' + LANG_KEY, choice);
+    else localStorage.removeItem('archive:ics-builder:v001:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+syncInputsFromEvent();
+translate();
+if (init.source === 'hash') {
+  showToast(tr('toastLoadedFromLink'));
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'ics-builder-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

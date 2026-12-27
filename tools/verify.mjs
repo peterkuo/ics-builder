@@ -45,9 +45,11 @@ test('one portable file with same version, full license and no external assets',
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   const stripped = html
+    .replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/g, '')
     .replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '')
     .replace(/<a id="link(?:Google|OutlookLive|OutlookOffice|Yahoo)" class="provider-link" href="https:\/\/(?:calendar\.google\.com|outlook\.live\.com|outlook\.office\.com|calendar\.yahoo\.com)\/" target="_blank" rel="noopener noreferrer">[\s\S]*?<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.match(html, /id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer"/);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=ics-builder&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download="ics-builder\.html"/);

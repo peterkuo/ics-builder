@@ -6,8 +6,43 @@ const DRAFT_KEY = 'ics-builder.draft';
 const TEMPLATES_KEY = 'ics-builder.templates';
 
 const language = el('language');
-const dialog = document.querySelector('dialog');
+const dialog = el('helpDialog');
+const confirmDialog = el('confirmDialog');
+const templateNameDialog = el('templateNameDialog');
 const toast = el('toast');
+let confirmResolver = null;
+let templateNameResolver = null;
+
+function openConfirmDialog(message, okLabel) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    el('confirmMessage').textContent = message;
+    el('confirmOkBtn').textContent = okLabel || tr('confirmOk');
+    confirmDialog.showModal();
+  });
+}
+function finishConfirm(result) {
+  if (confirmDialog.open) confirmDialog.close();
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(result);
+}
+function openTemplateNameDialog(defaultName) {
+  return new Promise(resolve => {
+    templateNameResolver = resolve;
+    const input = el('templateNameInput');
+    input.value = defaultName;
+    templateNameDialog.showModal();
+    input.focus();
+    input.select();
+  });
+}
+function finishTemplateName(val) {
+  if (templateNameDialog.open) templateNameDialog.close();
+  const r = templateNameResolver;
+  templateNameResolver = null;
+  if (r) r(val);
+}
 let toastTimer = 0;
 
 function showToast(message, durationMs = 2000) {
@@ -431,8 +466,8 @@ function renderTemplates() {
     delBtn.type = 'button';
     delBtn.className = 'ghost-btn danger-text compact-btn';
     delBtn.textContent = tr('btnDeleteTemplate');
-    delBtn.onclick = () => {
-      if (!confirm(tr('confirmDeleteTemplate', { name: tpl.name }))) return;
+    delBtn.onclick = async () => {
+      if (!(await openConfirmDialog(tr('confirmDeleteTemplate', { name: tpl.name }), tr('btnDeleteTemplate')))) return;
       state.templates = state.templates.filter(item => item.id !== tpl.id);
       writeJsonStorage(TEMPLATES_KEY, state.templates);
       renderTemplates();
@@ -607,9 +642,9 @@ el('regenUid').addEventListener('click', () => {
   showToast(tr('toastUidRenewed'));
 });
 
-el('resetEvent').addEventListener('click', () => {
+el('resetEvent').addEventListener('click', async () => {
   const hasContent = Boolean(state.event.title.trim() || state.event.location.trim() || state.event.description.trim());
-  if (hasContent && !confirm(tr('confirmReset'))) return;
+  if (hasContent && !(await openConfirmDialog(tr('confirmReset'), tr('btnResetEvent')))) return;
   const tz = state.event.timeZone || IcsCore.detectLocalTimezone();
   const slot = IcsCore.getSamplePresets(currentLang())[0].event;
   state.event = IcsCore.sanitizeEvent({
@@ -691,9 +726,9 @@ el('copyLink').addEventListener('click', async () => {
   }
 });
 
-el('saveTemplate').addEventListener('click', () => {
+el('saveTemplate').addEventListener('click', async () => {
   const defaultName = state.event.title.trim() || tr('untitledPreview');
-  const entered = prompt(tr('promptTemplateName'), defaultName);
+  const entered = await openTemplateNameDialog(defaultName);
   if (entered === null) return;
   const name = entered.trim().slice(0, 80) || defaultName;
   const entry = {
@@ -791,6 +826,25 @@ language.onchange = () => {
   }
   translate();
 };
+
+el('confirmOkBtn').addEventListener('click', () => finishConfirm(true));
+el('confirmCancelBtn').addEventListener('click', () => finishConfirm(false));
+confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
+el('templateNameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  finishTemplateName(el('templateNameInput').value);
+});
+el('templateNameCancelBtn').addEventListener('click', () => finishTemplateName(null));
+templateNameDialog.addEventListener('close', () => { if (templateNameResolver) finishTemplateName(null); });
+el('helpShareBtn').addEventListener('click', async () => {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://peterkuo.github.io/ics-builder/';
+  const title = messages[currentLang()].appTitle;
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ title, url }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+  }
+  const ok = await copyText(url);
+  showToast(ok ? tr('toastShareCopied') : tr('toastCopyFailed'));
+});
 
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();

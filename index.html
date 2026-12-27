@@ -42,7 +42,6 @@
         </span>
       </div>
       <div class="topbar-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -297,7 +296,7 @@
                 </svg>
                 <span data-text="btnCopyIcs">Copy .ics</span>
               </button>
-              <button id="copyLink" type="button" class="secondary-btn">
+              <button id="copyLink" type="button" data-role="share" class="secondary-btn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
@@ -355,11 +354,18 @@
     </main>
   </div>
 
-  <dialog aria-labelledby="guide">
+  <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="help-top-row">
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="helpShareBtn" type="button" data-role="share" class="secondary-btn compact-btn" data-text="share">Share</button>
+    </div>
     <p class="dialog-note" data-text="privacyNote"></p>
     <p class="dialog-note beta-note" data-text="betaNote"></p>
     <!-- web:install -->
@@ -386,10 +392,37 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ics-builder&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmHeading" data-text="confirmTitle">Confirm</h2>
+      <button id="closeConfirm" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage" class="dialog-note"></p>
+    <div class="dialog-actions">
+      <button id="confirmCancelBtn" type="button" class="secondary-btn compact-btn" data-text="cancel">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="danger-solid-btn compact-btn" data-text="confirmOk">Confirm</button>
+    </div>
+  </dialog>
+
+  <dialog id="templateNameDialog" aria-labelledby="templateNameHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="templateNameHeading" data-text="promptTemplateName">Template name</h2>
+      <button id="closeTemplateName" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <form id="templateNameForm" class="dialog-form">
+      <input id="templateNameInput" type="text" maxlength="80" class="text-input" aria-label="Template name">
+      <div class="dialog-actions">
+        <button id="templateNameCancelBtn" type="button" class="secondary-btn compact-btn" data-text="cancel">Cancel</button>
+        <button type="submit" class="primary-btn compact-submit-btn" data-text="save">Save</button>
+      </div>
+    </form>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>

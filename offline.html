@@ -905,6 +905,54 @@ dialog pre {
   }
 }
 
+.help-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.lang-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.text-input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 1rem;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.danger-solid-btn {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+.compact-submit-btn {
+  width: auto;
+  min-height: var(--tap-min);
+  padding: 8px 18px;
+  font-size: 0.95rem;
+}
+
 @media (max-width: 520px) {
   body {
     padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
@@ -919,11 +967,29 @@ dialog pre {
     grid-template-columns: 1fr;
   }
   .topbar {
+    flex-wrap: nowrap;
     gap: 8px;
+    padding-bottom: 10px;
   }
-  #language {
-    min-width: 6.4rem;
-    max-width: 9.2rem;
+  .brand-line {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .brand-line strong {
+    font-size: 1.02rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-inline {
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+  .topbar-actions {
+    flex-shrink: 0;
   }
 }
 
@@ -955,7 +1021,6 @@ dialog pre {
         </span>
       </div>
       <div class="topbar-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1210,7 +1275,7 @@ dialog pre {
                 </svg>
                 <span data-text="btnCopyIcs">Copy .ics</span>
               </button>
-              <button id="copyLink" type="button" class="secondary-btn">
+              <button id="copyLink" type="button" data-role="share" class="secondary-btn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
@@ -1268,17 +1333,25 @@ dialog pre {
     </main>
   </div>
 
-  <dialog aria-labelledby="guide">
+  <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="help-top-row">
+      <label class="lang-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="helpShareBtn" type="button" data-role="share" class="secondary-btn compact-btn" data-text="share">Share</button>
+    </div>
     <p class="dialog-note" data-text="privacyNote"></p>
     <p class="dialog-note beta-note" data-text="betaNote"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ics-builder&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1304,9 +1377,35 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmHeading" data-text="confirmTitle">Confirm</h2>
+      <button id="closeConfirm" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage" class="dialog-note"></p>
+    <div class="dialog-actions">
+      <button id="confirmCancelBtn" type="button" class="secondary-btn compact-btn" data-text="cancel">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="danger-solid-btn compact-btn" data-text="confirmOk">Confirm</button>
+    </div>
+  </dialog>
+
+  <dialog id="templateNameDialog" aria-labelledby="templateNameHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="templateNameHeading" data-text="promptTemplateName">Template name</h2>
+      <button id="closeTemplateName" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <form id="templateNameForm" class="dialog-form">
+      <input id="templateNameInput" type="text" maxlength="80" class="text-input" aria-label="Template name">
+      <div class="dialog-actions">
+        <button id="templateNameCancelBtn" type="button" class="secondary-btn compact-btn" data-text="cancel">Cancel</button>
+        <button type="submit" class="primary-btn compact-submit-btn" data-text="save">Save</button>
+      </div>
+    </form>
+  </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1342,6 +1441,13 @@ const messages = {
     downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
     fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
     author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    moreApps: 'More apps by TaiOne ↗',
+    share: 'Share',
+    cancel: 'Cancel',
+    save: 'Save',
+    confirmTitle: 'Confirm',
+    confirmOk: 'Confirm',
+    toastShareCopied: 'Link copied to clipboard.',
     feedback: 'Report issue / suggestion / wish',
     betaNote: 'Beta notice: This build ships complete English and Traditional Chinese UI. The remaining 16 interface languages will be added before graduating from Beta.',
     privacyNote: 'All event details, drafts, and templates stay strictly in your browser. Share links encode data in the URL fragment (#e=...) on your device and never upload to a server.',
@@ -1525,6 +1631,13 @@ const messages = {
     downloadHelp: '另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。',
     fixedVersion: '離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。',
     author: 'TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。',
+    moreApps: '查看 TaiOne 的其他應用程式 ↗',
+    share: '分享',
+    cancel: '取消',
+    save: '儲存',
+    confirmTitle: '確認',
+    confirmOk: '確定',
+    toastShareCopied: '已複製連結。',
     feedback: '回報問題／建議／敲碗',
     betaNote: 'Beta 說明：目前試作版提供完整繁體中文與英文介面，其餘 16 種介面語系將於轉正前一次補齊。',
     privacyNote: '所有活動內容、草稿與範本皆僅保存於你的瀏覽器本機。分享連結採前端網址片段（#e=...）編碼，絕不上傳任何伺服器。',
@@ -2787,8 +2900,43 @@ const DRAFT_KEY = 'ics-builder.draft';
 const TEMPLATES_KEY = 'ics-builder.templates';
 
 const language = el('language');
-const dialog = document.querySelector('dialog');
+const dialog = el('helpDialog');
+const confirmDialog = el('confirmDialog');
+const templateNameDialog = el('templateNameDialog');
 const toast = el('toast');
+let confirmResolver = null;
+let templateNameResolver = null;
+
+function openConfirmDialog(message, okLabel) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    el('confirmMessage').textContent = message;
+    el('confirmOkBtn').textContent = okLabel || tr('confirmOk');
+    confirmDialog.showModal();
+  });
+}
+function finishConfirm(result) {
+  if (confirmDialog.open) confirmDialog.close();
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(result);
+}
+function openTemplateNameDialog(defaultName) {
+  return new Promise(resolve => {
+    templateNameResolver = resolve;
+    const input = el('templateNameInput');
+    input.value = defaultName;
+    templateNameDialog.showModal();
+    input.focus();
+    input.select();
+  });
+}
+function finishTemplateName(val) {
+  if (templateNameDialog.open) templateNameDialog.close();
+  const r = templateNameResolver;
+  templateNameResolver = null;
+  if (r) r(val);
+}
 let toastTimer = 0;
 
 function showToast(message, durationMs = 2000) {
@@ -3212,8 +3360,8 @@ function renderTemplates() {
     delBtn.type = 'button';
     delBtn.className = 'ghost-btn danger-text compact-btn';
     delBtn.textContent = tr('btnDeleteTemplate');
-    delBtn.onclick = () => {
-      if (!confirm(tr('confirmDeleteTemplate', { name: tpl.name }))) return;
+    delBtn.onclick = async () => {
+      if (!(await openConfirmDialog(tr('confirmDeleteTemplate', { name: tpl.name }), tr('btnDeleteTemplate')))) return;
       state.templates = state.templates.filter(item => item.id !== tpl.id);
       writeJsonStorage(TEMPLATES_KEY, state.templates);
       renderTemplates();
@@ -3388,9 +3536,9 @@ el('regenUid').addEventListener('click', () => {
   showToast(tr('toastUidRenewed'));
 });
 
-el('resetEvent').addEventListener('click', () => {
+el('resetEvent').addEventListener('click', async () => {
   const hasContent = Boolean(state.event.title.trim() || state.event.location.trim() || state.event.description.trim());
-  if (hasContent && !confirm(tr('confirmReset'))) return;
+  if (hasContent && !(await openConfirmDialog(tr('confirmReset'), tr('btnResetEvent')))) return;
   const tz = state.event.timeZone || IcsCore.detectLocalTimezone();
   const slot = IcsCore.getSamplePresets(currentLang())[0].event;
   state.event = IcsCore.sanitizeEvent({
@@ -3472,9 +3620,9 @@ el('copyLink').addEventListener('click', async () => {
   }
 });
 
-el('saveTemplate').addEventListener('click', () => {
+el('saveTemplate').addEventListener('click', async () => {
   const defaultName = state.event.title.trim() || tr('untitledPreview');
-  const entered = prompt(tr('promptTemplateName'), defaultName);
+  const entered = await openTemplateNameDialog(defaultName);
   if (entered === null) return;
   const name = entered.trim().slice(0, 80) || defaultName;
   const entry = {
@@ -3572,6 +3720,25 @@ language.onchange = () => {
   }
   translate();
 };
+
+el('confirmOkBtn').addEventListener('click', () => finishConfirm(true));
+el('confirmCancelBtn').addEventListener('click', () => finishConfirm(false));
+confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
+el('templateNameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  finishTemplateName(el('templateNameInput').value);
+});
+el('templateNameCancelBtn').addEventListener('click', () => finishTemplateName(null));
+templateNameDialog.addEventListener('close', () => { if (templateNameResolver) finishTemplateName(null); });
+el('helpShareBtn').addEventListener('click', async () => {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://peterkuo.github.io/ics-builder/';
+  const title = messages[currentLang()].appTitle;
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ title, url }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+  }
+  const ok = await copyText(url);
+  showToast(ok ? tr('toastShareCopied') : tr('toastCopyFailed'));
+});
 
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();

@@ -81,3 +81,9 @@ node tools/stability-smoke.mjs ics-builder
 - **正式網址**：https://peterkuo.github.io/ics-builder/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs ics-builder --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 P0/P1 修繕（v002 · Beta，2026-12-27）
+- **手機頁首單行化**：將 `<select id="language">` 移入 `#helpDialog` 頂部，手機 `390px` `.topbar` 改為 `flex-wrap: nowrap`（`hdrH=55px`）。
+- **移除原生對話框（R099）**：`app.js` 3 處 `confirm`／`prompt`（刪除範本、清空事件、儲存範本命名）全數改為自訂 `<dialog id="confirmDialog">` 與 `<dialog id="templateNameDialog">`。
+- **規範合規（R110／R053／R168）**：`#helpDialog` 明確命名並置首位（`site.js` 同步鎖定 `#helpDialog`）；底部補 `#moreApps` 精確連結 `https://peterkuo.github.io/webApps/`（`locales.js` 雙語、`tools/verify.mjs` 與 `tools/history.mjs` 精確白名單同步）；`#copyLink` 加上 `data-role="share"` 並於 `#helpDialog` 頂端補 `#helpShareBtn`（`navigator.share` ＋剪貼簿 fallback）。
+- **驗收**：`verify.mjs` 23/23、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates；已封存 `history/v001.html`。
